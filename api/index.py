@@ -1,0 +1,162 @@
+from fastapi import FastAPI, Depends, HTTPException
+from sqlmodel import Session, select
+from typing import List, Optional
+from .database import get_session, create_db_and_tables
+from .models import Product, News, Category, SiteConfig, Supplier, User
+import uvicorn
+
+app = FastAPI()
+
+@app.on_event("startup")
+def on_startup():
+    create_db_and_tables()
+
+@app.get("/api")
+def root_api():
+    return {"message": "Luongxeom Shop API is running"}
+
+@app.get("/api/seed")
+def seed_data(session: Session = Depends(get_session)):
+    create_db_and_tables()
+    
+    # Check if data exists
+    if session.exec(select(Category)).first():
+        return {"message": "Database already seeded"}
+
+    # 1. Categories
+    categories = [
+        Category(name="Ổ cắm & Công tắc", slug="o-cam-cong-tac"),
+        Category(name="Đèn chiếu sáng", slug="den-chieu-sang"),
+        Category(name="Dây cáp điện", slug="day-cap-dien"),
+        Category(name="Thiết bị đóng cắt", slug="thiet-bi-dong-cat"),
+        Category(name="Phụ kiện", slug="phu-kien"),
+    ]
+    for c in categories:
+        session.add(c)
+    session.commit()
+
+    # Re-fetch categories to get IDs
+    cats = {c.slug: c.id for c in session.exec(select(Category)).all()}
+
+    # 2. Products
+    products = [
+        Product(
+            name="Công tắc cảm ứng Panasonic", 
+            slug="cong-tac-cam-ung-panasonic",
+            description="Công tắc thông minh, mặt kính cường lực, điều khiển từ xa.", 
+            price=850000, 
+            image_url="https://images.unsplash.com/photo-1558346490-a72e53ae2d4f?q=80&w=800",
+            category_id=cats["o-cam-cong-tac"],
+            is_featured=True,
+            stock=100
+        ),
+        Product(
+            name="Đèn LED Downlight Philips", 
+            slug="den-led-downlight-philips",
+            description="Đèn LED âm trần, ánh sáng trung tính, tiết kiệm điện.", 
+            price=120000, 
+            image_url="https://images.unsplash.com/photo-1565814636199-ae8133055c1c?q=80&w=800",
+            category_id=cats["den-chieu-sang"],
+            is_featured=True,
+            stock=200
+        ),
+        Product(
+            name="Aptomat Schneider 32A", 
+            slug="aptomat-schneider-32a",
+            description="Cầu dao tự động, bảo vệ quá tải và ngắn mạch.", 
+            price=210000, 
+            image_url="https://images.unsplash.com/photo-1544724569-5f546fd6f2b5?q=80&w=800",
+            category_id=cats["thiet-bi-dong-cat"],
+            is_featured=False,
+            stock=50
+        ),
+        Product(
+            name="Dây điện PVC 2x2.5 Cadivi", 
+            slug="day-dien-pvc-cadivi",
+            description="Dây cáp điện dân dụng, lõi đồng chất lượng cao.", 
+            price=15000, 
+            image_url="https://images.unsplash.com/photo-1610494162455-2ae29fa76a26?q=80&w=800",
+            category_id=cats["day-cap-dien"],
+            is_featured=True,
+            stock=1000
+        )
+    ]
+    for p in products:
+        session.add(p)
+
+    # 3. News
+    news_items = [
+        News(
+            title="Xu hướng nhà thông minh 2026",
+            slug="xu-huong-nha-thong-minh-2026",
+            content="Khám phá các thiết bị điện thông minh mới nhất...",
+            thumbnail_url="https://images.unsplash.com/photo-1558002038-1091a166111c?q=80&w=800",
+            author="Admin"
+        ),
+        News(
+            title="Cách chọn đèn LED phù hợp",
+            slug="cach-chon-den-led",
+            content="Hướng dẫn lựa chọn đèn LED cho phòng khách và phòng ngủ...",
+            thumbnail_url="https://images.unsplash.com/photo-1565814636199-ae8133055c1c?q=80&w=800",
+            author="Admin"
+        )
+    ]
+    for n in news_items:
+        session.add(n)
+        
+    session.commit()
+    return {"message": "Database seeded successfully", "products": len(products), "categories": len(categories)}
+
+# --- Products ---
+@app.get("/api/products", response_model=List[Product])
+def get_products(
+    category_id: Optional[int] = None, 
+    search: Optional[str] = None,
+    session: Session = Depends(get_session)
+):
+    statement = select(Product)
+    if category_id:
+        statement = statement.where(Product.category_id == category_id)
+    if search:
+        statement = statement.where(Product.name.contains(search))
+    return session.exec(statement).all()
+
+@app.get("/api/products/{product_id}", response_model=Product)
+def get_product(product_id: int, session: Session = Depends(get_session)):
+    product = session.get(Product, product_id)
+    if not product:
+        raise HTTPException(status_code=404, detail="Product not found")
+    return product
+
+# --- Categories ---
+@app.get("/api/categories", response_model=List[Category])
+def get_categories(session: Session = Depends(get_session)):
+    return session.exec(select(Category)).all()
+
+# --- News ---
+@app.get("/api/news", response_model=List[News])
+def get_news(session: Session = Depends(get_session)):
+    return session.exec(select(News).order_by(News.created_at.desc())).all()
+
+@app.get("/api/news/{news_id}", response_model=News)
+def get_news_item(news_id: int, session: Session = Depends(get_session)):
+    news = session.get(News, news_id)
+    if not news:
+        raise HTTPException(status_code=404, detail="News not found")
+    return news
+
+# --- Site Config ---
+@app.get("/api/config")
+def get_config(session: Session = Depends(get_session)):
+    configs = session.exec(select(SiteConfig)).all()
+    return {c.key: c.value for c in configs}
+
+# --- Suppliers ---
+@app.get("/api/suppliers", response_model=List[Supplier])
+def get_suppliers(session: Session = Depends(get_session)):
+    return session.exec(select(Supplier)).all()
+
+# Health check
+@app.get("/api/health")
+def health_check():
+    return {"status": "ok"}

@@ -1,0 +1,24 @@
+import os
+from sqlmodel import create_engine, SQLModel, Session
+from dotenv import load_dotenv
+
+load_dotenv()
+
+# For Vercel Postgres, the env var is POSTGRES_URL or DATABASE_URL
+DATABASE_URL = os.environ.get("POSTGRES_URL") or os.environ.get("DATABASE_URL")
+
+# Fallback for local development if no DB is provided
+if not DATABASE_URL:
+    DATABASE_URL = "sqlite:///./test.db"
+    # Convert postgresql:// to postgresql+psycopg2:// for SQLModel/SQLAlchemy if needed
+elif DATABASE_URL.startswith("postgres://"):
+    DATABASE_URL = DATABASE_URL.replace("postgres://", "postgresql://", 1)
+
+engine = create_engine(DATABASE_URL, echo=True, pool_pre_ping=True)
+
+def create_db_and_tables():
+    SQLModel.metadata.create_all(engine)
+
+def get_session():
+    with Session(engine) as session:
+        yield session
