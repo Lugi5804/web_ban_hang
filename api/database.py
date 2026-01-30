@@ -19,6 +19,8 @@ connect_args = {}
 if "supabase.co" in DATABASE_URL:
     connect_args = {"sslmode": "require"}
 
+print(f"Connecting to DB: {DATABASE_URL.split('@')[-1] if '@' in DATABASE_URL else 'LOCAL/SQLITE'}")
+
 engine = create_engine(DATABASE_URL, echo=True, pool_pre_ping=True, connect_args=connect_args)
 
 def create_db_and_tables():

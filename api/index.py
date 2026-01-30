@@ -9,7 +9,12 @@ app = FastAPI()
 
 @app.on_event("startup")
 def on_startup():
-    create_db_and_tables()
+    try:
+        create_db_and_tables()
+    except Exception as e:
+        print(f"Startup Error: {e}")
+        # preventing app crash so we can see the error in /api/seed
+        pass
 
 @app.get("/api")
 def root_api():
@@ -17,11 +22,15 @@ def root_api():
 
 @app.get("/api/seed")
 def seed_data(session: Session = Depends(get_session)):
-    create_db_and_tables()
-    
-    # Check if data exists
-    if session.exec(select(Category)).first():
-        return {"message": "Database already seeded"}
+    import traceback
+    try:
+        create_db_and_tables()
+        
+        # Check if data exists
+        if session.exec(select(Category)).first():
+            return {"message": "Database already seeded"}
+    except Exception as e:
+        return {"error": str(e), "traceback": traceback.format_exc(), "hint": "Check if POSTGRES_URL is correct in Vercel Settings"}
 
     # 1. Categories
     categories = [
