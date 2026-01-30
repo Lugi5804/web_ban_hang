@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Search, Filter, SlidersHorizontal, ChevronDown } from 'lucide-react';
 import { clsx, type ClassValue } from 'clsx';
@@ -11,27 +12,53 @@ function cn(...inputs: ClassValue[]) {
     return twMerge(clsx(inputs));
 }
 
-const categories = ["Tất cả", "Ổ cắm & Công tắc", "Đèn chiếu sáng", "Dây cáp điện", "Thiết bị đóng cắt", "Phụ kiện"];
+interface Product {
+    id: number;
+    name: string;
+    price: number;
+    description: string;
+    image_url: string;
+    category_id?: number;
+    // adding missing properties that might be needed
+}
 
-const products = [
-    { id: 1, name: "Công tắc cảm ứng Panasonic", price: 850000, category: "Ổ cắm & Công tắc", image: "https://images.unsplash.com/photo-1558346490-a72e53ae2d4f?q=80&w=800" },
-    { id: 2, name: "Đèn LED Downlight Philips", price: 120000, category: "Đèn chiếu sáng", image: "https://images.unsplash.com/photo-1565814636199-ae8133055c1c?q=80&w=800" },
-    { id: 3, name: "Aptomat Schneider 32A", price: 210000, category: "Thiết bị đóng cắt", image: "https://images.unsplash.com/photo-1544724569-5f546fd6f2b5?q=80&w=800" },
-    { id: 4, name: "Ổ cắm âm sàn cao cấp", price: 450000, category: "Ổ cắm & Công tắc", image: "https://images.unsplash.com/photo-1621905252507-b35222bcad3d?q=80&w=800" },
-    { id: 5, name: "Dây điện CVV 2x2.5", price: 15000, category: "Dây cáp điện", image: "https://images.unsplash.com/photo-1610494162455-2ae29fa76a26?q=80&w=800" },
-    { id: 6, name: "Đèn chùm trang trí hiện đại", price: 3500000, category: "Đèn chiếu sáng", image: "https://images.unsplash.com/photo-1542718610-a1d656d1884c?q=80&w=800" },
-];
+interface Category {
+    id: number;
+    name: string;
+    slug: string;
+}
 
 export default function Shop() {
-    const [activeCategory, setActiveCategory] = useState("Tất cả");
+    const [activeCategoryId, setActiveCategoryId] = useState<number | "all">("all");
     const [searchQuery, setSearchQuery] = useState("");
     const [sortBy, setSortBy] = useState("Mới nhất");
+    const [products, setProducts] = useState<Product[]>([]);
+    const [categories, setCategories] = useState<Category[]>([]);
+    const [loading, setLoading] = useState(true);
+
+    React.useEffect(() => {
+        Promise.all([
+            fetch('/api/products').then(res => res.json()),
+            fetch('/api/categories').then(res => res.json())
+        ]).then(([productsData, categoriesData]) => {
+            setProducts(productsData);
+            setCategories(categoriesData);
+            setLoading(false);
+        }).catch(err => {
+            console.error("Failed to fetch data", err);
+            setLoading(false);
+        });
+    }, []);
 
     const filteredProducts = products.filter(p => {
-        const matchesCategory = activeCategory === "Tất cả" || p.category === activeCategory;
+        const matchesCategory = activeCategoryId === "all" || p.category_id === activeCategoryId;
         const matchesSearch = p.name.toLowerCase().includes(searchQuery.toLowerCase());
         return matchesCategory && matchesSearch;
     });
+
+    if (loading) {
+        return <div className="container mx-auto px-4 py-20 text-center">Loading...</div>;
+    }
 
     return (
         <div className="container mx-auto px-4 py-8">
@@ -49,18 +76,29 @@ export default function Shop() {
                             <Filter size={18} /> Danh mục
                         </h3>
                         <div className="space-y-2">
+                            <button
+                                onClick={() => setActiveCategoryId("all")}
+                                className={cn(
+                                    "block w-full text-left px-4 py-2 rounded-xl transition-all text-sm",
+                                    activeCategoryId === "all"
+                                        ? "bg-blue-600 text-white font-bold"
+                                        : "hover:bg-zinc-100 text-zinc-600"
+                                )}
+                            >
+                                Tất cả
+                            </button>
                             {categories.map(cat => (
                                 <button
-                                    key={cat}
-                                    onClick={() => setActiveCategory(cat)}
+                                    key={cat.id}
+                                    onClick={() => setActiveCategoryId(cat.id)}
                                     className={cn(
                                         "block w-full text-left px-4 py-2 rounded-xl transition-all text-sm",
-                                        activeCategory === cat
+                                        activeCategoryId === cat.id
                                             ? "bg-blue-600 text-white font-bold"
                                             : "hover:bg-zinc-100 text-zinc-600"
                                     )}
                                 >
-                                    {cat}
+                                    {cat.name}
                                 </button>
                             ))}
                         </div>
@@ -108,26 +146,28 @@ export default function Shop() {
                                     initial={{ opacity: 0, scale: 0.9 }}
                                     animate={{ opacity: 1, scale: 1 }}
                                     exit={{ opacity: 0, scale: 0.9 }}
-                                    className="bg-white rounded-3xl overflow-hidden border border-zinc-100 hover:shadow-2xl transition-all group"
+                                    className="bg-white rounded-3xl overflow-hidden border border-zinc-100 hover:shadow-2xl transition-all group relative"
                                 >
-                                    <div className="h-60 bg-zinc-100 relative overflow-hidden">
+                                    <Link href={`/products/${p.id}`} className="block h-60 bg-zinc-100 relative overflow-hidden cursor-pointer">
                                         <img
-                                            src={p.image}
+                                            src={p.image_url}
                                             alt={p.name}
                                             className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
                                         />
                                         <div className="absolute top-4 right-4 px-3 py-1 bg-white ring-1 ring-zinc-300 rounded-full text-[10px] font-black uppercase">
-                                            {p.category}
+                                            {categories.find(c => c.id === p.category_id)?.name || 'Sản phẩm'}
                                         </div>
-                                    </div>
+                                    </Link>
                                     <div className="p-6">
-                                        <h3 className="font-bold text-lg mb-2 line-clamp-1 group-hover:text-blue-600 transition-colors">
-                                            {p.name}
-                                        </h3>
+                                        <Link href={`/products/${p.id}`}>
+                                            <h3 className="font-bold text-lg mb-2 line-clamp-1 group-hover:text-blue-600 transition-colors">
+                                                {p.name}
+                                            </h3>
+                                        </Link>
                                         <div className="flex justify-between items-center">
                                             <span className="text-xl font-black">{p.price.toLocaleString()}đ</span>
                                             <button
-                                                onClick={() => addToCart(p)}
+                                                onClick={() => addToCart({ ...p, image: p.image_url }, 1)}
                                                 className="p-3 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition-all active:scale-95 shadow-lg shadow-blue-100"
                                             >
                                                 <SlidingCartIcon />

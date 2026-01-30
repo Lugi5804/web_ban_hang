@@ -6,21 +6,58 @@ import { ShoppingCart, Heart, Share2, Check, ArrowLeft, ShieldCheck, Truck, Rota
 import Link from 'next/link';
 import { addToCart } from '@/lib/cart';
 import { useTranslation } from 'react-i18next';
+import { useParams } from 'next/navigation';
+
+interface Product {
+    id: number;
+    name: string;
+    price: number;
+    image_url: string;
+    description: string;
+    stock: number;
+    category_id?: number;
+}
 
 export default function ProductDetail() {
     const [quantity, setQuantity] = useState(1);
     const [selectedImage, setSelectedImage] = useState(0);
     const { t, i18n } = useTranslation();
+    const params = useParams();
+    const [product, setProduct] = useState<Product | null>(null);
+    const [loading, setLoading] = useState(true);
 
-    const product = {
-        id: 1, // This should normally come from the URL params or an API
-        name: t('product_name'),
-        price: 850000,
-        image: "https://images.unsplash.com/photo-1558346490-a72e53ae2d4f?q=80&w=800"
+    React.useEffect(() => {
+        if (params.id) {
+            fetch(`/api/products/${params.id}`)
+                .then(res => res.json())
+                .then(data => {
+                    setProduct(data);
+                    setLoading(false);
+                })
+                .catch(err => {
+                    console.error("Failed to fetch product", err);
+                    setLoading(false);
+                });
+        }
+    }, [params.id]);
+
+    if (loading) {
+        return <div className="container mx-auto px-4 py-20 text-center">Loading...</div>;
+    }
+
+    if (!product) {
+        return <div className="container mx-auto px-4 py-20 text-center">Product not found</div>;
+    }
+
+    // Adapt product for cart (cart expects 'image', API returns 'image_url')
+    const cartProduct = {
+        ...product,
+        image: product.image_url
     };
 
     const images = [
-        "https://images.unsplash.com/photo-1558346490-a72e53ae2d4f?q=80&w=800",
+        product.image_url,
+        // Add more placeholders if needed or just use the main image
         "https://images.unsplash.com/photo-1565814636199-ae8133055c1c?q=80&w=800",
         "https://images.unsplash.com/photo-1544724569-5f546fd6f2b5?q=80&w=800",
     ];
@@ -62,13 +99,13 @@ export default function ProductDetail() {
                 <div className="sapce-y-8">
                     <div className="mb-8">
                         <span className="text-sm font-black uppercase text-blue-600 tracking-widest mb-4 block">Panasonic</span>
-                        <h1 className="text-5xl font-black mb-6 leading-tight">{t('product_name')}</h1>
+                        <h1 className="text-5xl font-black mb-6 leading-tight">{product.name}</h1>
                         <div className="flex items-center gap-6 mb-8">
-                            <span className="text-4xl font-black text-blue-600">850.000đ</span>
+                            <span className="text-4xl font-black text-blue-600">{product.price.toLocaleString()}đ</span>
                             <span className="px-3 py-1 bg-green-100 text-green-700 text-xs font-black rounded-full">{t('in_stock')}</span>
                         </div>
                         <p className="text-zinc-600 dark:text-zinc-400 text-lg leading-relaxed mb-8">
-                            {t('product_desc')}
+                            {product.description}
                         </p>
                     </div>
 
@@ -80,7 +117,7 @@ export default function ProductDetail() {
                                 <button onClick={() => setQuantity(quantity + 1)} className="p-2 font-black text-xl hover:text-blue-600">+</button>
                             </div>
                             <button
-                                onClick={() => addToCart(product, quantity)}
+                                onClick={() => addToCart(cartProduct, quantity)}
                                 className="flex-1 h-14 bg-blue-600 text-white rounded-2xl font-black flex items-center justify-center gap-2 hover:bg-blue-700 transition-all active:scale-95 shadow-xl shadow-blue-100"
                             >
                                 <ShoppingCart size={20} /> {t('add_to_cart')}
