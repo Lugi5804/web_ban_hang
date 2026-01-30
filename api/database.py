@@ -9,9 +9,15 @@ DATABASE_URL = os.environ.get("POSTGRES_URL") or os.environ.get("DATABASE_URL")
 
 # Fallback for local development if no DB is provided
 if not DATABASE_URL:
-    DATABASE_URL = "sqlite:///./test.db"
+    # If running on Vercel (read-only FS), use in-memory DB to avoid crash
+    if os.environ.get("VERCEL"):
+        print("WARNING: POSTGRES_URL missing. Using in-memory SQLite.")
+        DATABASE_URL = "sqlite://"
+    else:
+        DATABASE_URL = "sqlite:///./test.db"
+        
     # Convert postgresql:// to postgresql+psycopg2:// for SQLModel/SQLAlchemy if needed
-    if DATABASE_URL.startswith("postgres://"):
+    if DATABASE_URL and DATABASE_URL.startswith("postgres://"):
         DATABASE_URL = DATABASE_URL.replace("postgres://", "postgresql://", 1)
 
 # Ensure SSL is used for remote connections (Supabase)

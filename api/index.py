@@ -20,6 +20,16 @@ def on_startup():
 def root_api():
     return {"message": "Luongxeom Shop API is running"}
 
+@app.get("/api/debug")
+def debug_env():
+    import os
+    return {
+        "vercel_env": os.environ.get("VERCEL"),
+        "has_postgres_url": "POSTGRES_URL" in os.environ,
+        "has_database_url": "DATABASE_URL" in os.environ,
+        "db_url_prefix": os.environ.get("POSTGRES_URL", "")[:10] if os.environ.get("POSTGRES_URL") else "None"
+    }
+
 @app.get("/api/seed")
 def seed_data(session: Session = Depends(get_session)):
     import traceback
