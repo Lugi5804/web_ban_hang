@@ -48,12 +48,19 @@ def debug_env():
 @app.get("/api/seed")
 def seed_data(session: Session = Depends(get_session)):
     import traceback
+    from .database import engine 
     try:
         create_db_and_tables()
         
+        db_type = engine.name # 'sqlite' or 'postgresql'
+        
         # Check if data exists
         if session.exec(select(Category)).first():
-            return {"message": "Database already seeded"}
+             return {
+                "message": "Database already seeded", 
+                "db_type": db_type,
+                "note": "If db_type is 'sqlite' on Vercel, you are NOT connected to Supabase."
+            }
     except Exception as e:
         return {"error": str(e), "traceback": traceback.format_exc(), "hint": "Check if POSTGRES_URL is correct in Vercel Settings"}
 
@@ -139,7 +146,14 @@ def seed_data(session: Session = Depends(get_session)):
         session.add(n)
         
     session.commit()
-    return {"message": "Database seeded successfully", "products": len(products), "categories": len(categories)}
+    from .database import engine
+    return {
+        "message": "Database seeded successfully", 
+        "products": len(products), 
+        "categories": len(categories),
+        "db_type": engine.name,
+        "note": "If db_type is 'sqlite' on Vercel, check POSTGRES_URL env var."
+    }
 
 # --- Products ---
 @app.get("/api/products", response_model=List[Product])
