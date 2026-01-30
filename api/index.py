@@ -1,9 +1,24 @@
 from fastapi import FastAPI, Depends, HTTPException
 from sqlmodel import Session, select
 from typing import List, Optional
-from .database import get_session, create_db_and_tables
-from .models import Product, News, Category, SiteConfig, Supplier, User
 import uvicorn
+import sys
+import os
+
+# Fix import paths for Vercel vs Local
+try:
+    from .database import get_session, create_db_and_tables
+    from .models import Product, News, Category, SiteConfig, Supplier, User
+except ImportError:
+    # If Vercel runs this as top-level script, try absolute imports or different path
+    try:
+        from api.database import get_session, create_db_and_tables
+        from api.models import Product, News, Category, SiteConfig, Supplier, User
+    except ImportError:
+        # Last resort for direct execution inside api folder
+        sys.path.append(os.path.dirname(os.path.abspath(__file__)))
+        from database import get_session, create_db_and_tables
+        from models import Product, News, Category, SiteConfig, Supplier, User
 
 app = FastAPI()
 
