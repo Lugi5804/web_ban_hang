@@ -48,7 +48,7 @@ export default function Cart() {
     if (cart.length === 0) {
         return (
             <div className="container mx-auto px-4 py-20 text-center">
-                <div className="w-24 h-24 bg-zinc-100 dark:bg-zinc-900 rounded-full flex items-center justify-center mx-auto mb-6">
+                <div className="w-24 h-24 bg-zinc-100 rounded-full flex items-center justify-center mx-auto mb-6">
                     <ShoppingBag size={40} className="text-zinc-400" />
                 </div>
                 <h2 className="text-3xl font-black mb-4">Giỏ hàng của bạn đang trống</h2>
@@ -77,9 +77,9 @@ export default function Cart() {
                                 initial={{ opacity: 0, x: -20 }}
                                 animate={{ opacity: 1, x: 0 }}
                                 exit={{ opacity: 0, x: 20 }}
-                                className="flex items-center gap-6 p-6 bg-white dark:bg-zinc-950 rounded-3xl border border-zinc-100 dark:border-zinc-900 group"
+                                className="flex items-center gap-6 p-6 bg-white rounded-3xl border border-zinc-100 group"
                             >
-                                <div className="w-24 h-24 rounded-2xl overflow-hidden bg-zinc-100 dark:bg-zinc-900 border border-zinc-100 dark:border-zinc-800">
+                                <div className="w-24 h-24 rounded-2xl overflow-hidden bg-zinc-100 border border-zinc-100">
                                     <img src={item.image} alt={item.name} className="w-full h-full object-cover" />
                                 </div>
 
@@ -88,7 +88,7 @@ export default function Cart() {
                                     <p className="text-sm text-zinc-500 mb-2">{item.price.toLocaleString()}đ</p>
 
                                     <div className="flex items-center gap-4">
-                                        <div className="flex items-center gap-2 bg-zinc-100 dark:bg-zinc-900 px-3 py-1 rounded-full text-sm font-bold">
+                                        <div className="flex items-center gap-2 bg-zinc-100 px-3 py-1 rounded-full text-sm font-bold">
                                             <button onClick={() => updateQuantity(item.id, -1)} className="p-1 hover:text-blue-600"><Minus size={14} /></button>
                                             <span className="w-8 text-center">{item.quantity}</span>
                                             <button onClick={() => updateQuantity(item.id, 1)} className="p-1 hover:text-blue-600"><Plus size={14} /></button>
@@ -112,19 +112,19 @@ export default function Cart() {
 
                 {/* Summary */}
                 <aside className="w-full lg:w-96">
-                    <div className="p-8 bg-white/60 dark:bg-zinc-900/60 backdrop-blur-xl border border-white dark:border-zinc-800 rounded-[2.5rem] shadow-xl space-y-6 sticky top-32">
+                    <div className="p-8 bg-white/60 backdrop-blur-xl border border-white rounded-[2.5rem] shadow-xl space-y-6 sticky top-32">
                         <h2 className="text-2xl font-black mb-8">Tổng đơn hàng</h2>
 
                         <div className="space-y-4">
-                            <div className="flex justify-between text-zinc-600 dark:text-zinc-400">
+                            <div className="flex justify-between text-zinc-600">
                                 <span>Tạm tính</span>
                                 <span className="font-bold">{subtotal.toLocaleString()}đ</span>
                             </div>
-                            <div className="flex justify-between text-zinc-600 dark:text-zinc-400">
+                            <div className="flex justify-between text-zinc-600">
                                 <span>Phí vận chuyển</span>
                                 <span className="font-bold">{shipping === 0 ? "Miễn phí" : `${shipping.toLocaleString()}đ`}</span>
                             </div>
-                            <hr className="border-zinc-200 dark:border-zinc-800" />
+                            <hr className="border-zinc-200" />
                             <div className="flex justify-between text-xl font-black">
                                 <span>Tổng cộng</span>
                                 <span className="text-blue-600">{total.toLocaleString()}đ</span>

@@ -57,7 +57,7 @@ export default function Shop() {
                                         "block w-full text-left px-4 py-2 rounded-xl transition-all text-sm",
                                         activeCategory === cat
                                             ? "bg-blue-600 text-white font-bold"
-                                            : "hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-600 dark:text-zinc-400"
+                                            : "hover:bg-zinc-100 text-zinc-600"
                                     )}
                                 >
                                     {cat}
@@ -82,7 +82,7 @@ export default function Shop() {
                             <input
                                 type="text"
                                 placeholder="Tìm sản phẩm..."
-                                className="w-full pl-12 pr-4 py-3 bg-zinc-100 dark:bg-zinc-900 border-none rounded-2xl focus:ring-2 focus:ring-blue-600"
+                                className="w-full pl-12 pr-4 py-3 bg-zinc-100 border-none rounded-2xl focus:ring-2 focus:ring-blue-600"
                                 value={searchQuery}
                                 onChange={(e) => setSearchQuery(e.target.value)}
                             />
@@ -91,7 +91,7 @@ export default function Shop() {
                         <div className="flex items-center gap-4 w-full md:w-auto">
                             <span className="text-sm text-zinc-500 whitespace-nowrap">Sắp xếp:</span>
                             <div className="relative">
-                                <button className="flex items-center gap-2 px-6 py-3 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl text-sm font-bold">
+                                <button className="flex items-center gap-2 px-6 py-3 bg-white border border-zinc-200 rounded-2xl text-sm font-bold">
                                     {sortBy} <ChevronDown size={16} />
                                 </button>
                             </div>
@@ -108,9 +108,9 @@ export default function Shop() {
                                     initial={{ opacity: 0, scale: 0.9 }}
                                     animate={{ opacity: 1, scale: 1 }}
                                     exit={{ opacity: 0, scale: 0.9 }}
-                                    className="bg-white dark:bg-zinc-950 rounded-3xl overflow-hidden border border-zinc-100 dark:border-zinc-900 hover:shadow-2xl transition-all group"
+                                    className="bg-white rounded-3xl overflow-hidden border border-zinc-100 hover:shadow-2xl transition-all group"
                                 >
-                                    <div className="h-60 bg-zinc-100 dark:bg-zinc-900 relative overflow-hidden">
+                                    <div className="h-60 bg-zinc-100 relative overflow-hidden">
                                         <img
                                             src={p.image}
                                             alt={p.name}

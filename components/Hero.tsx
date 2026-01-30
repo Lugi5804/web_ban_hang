@@ -9,7 +9,7 @@ export default function Hero() {
     return (
         <section className="relative h-[80vh] flex items-center overflow-hidden bg-transparent">
             {/* Background Decor */}
-            <div className="absolute top-0 right-0 w-1/2 h-full bg-gradient-to-l from-blue-50 to-transparent dark:from-blue-900/10 z-0" />
+            <div className="absolute top-0 right-0 w-1/2 h-full bg-gradient-to-l from-blue-50 to-transparent z-0" />
             <motion.div
                 animate={{
                     scale: [1, 1.2, 1],
@@ -26,14 +26,14 @@ export default function Hero() {
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.8 }}
                     >
-                        <span className="inline-block px-4 py-1.5 mb-6 text-sm font-bold tracking-wider text-blue-600 uppercase bg-blue-50 dark:bg-blue-900/30 rounded-full">
+                        <span className="inline-block px-4 py-1.5 mb-6 text-sm font-bold tracking-wider text-blue-600 uppercase bg-blue-50 rounded-full">
                             New Arrival 2026
                         </span>
                         <h1 className="text-6xl md:text-8xl font-black mb-6 leading-tight tracking-tighter">
                             Nâng Tầm Không Gian <br />
                             <span className="text-blue-600">Với Thiết Bị Điện</span> Thông Minh
                         </h1>
-                        <p className="text-xl text-zinc-600 dark:text-zinc-400 mb-10 max-w-xl leading-relaxed">
+                        <p className="text-xl text-zinc-600 mb-10 max-w-xl leading-relaxed">
                             Khám phá bộ sưu tập thiết bị điện hiện đại, tinh tế và bền bỉ từ Luongxeom Shop.
                             Giải pháp tối ưu cho ngôi nhà thông minh của bạn.
                         </p>
@@ -53,7 +53,7 @@ export default function Hero() {
                                 <motion.button
                                     whileHover={{ scale: 1.05 }}
                                     whileTap={{ scale: 0.95 }}
-                                    className="px-8 py-4 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 font-bold rounded-xl hover:bg-zinc-50 transition-colors"
+                                    className="px-8 py-4 bg-white border border-zinc-200 font-bold rounded-xl hover:bg-zinc-50 transition-colors"
                                 >
                                     Xem tin tức
                                 </motion.button>

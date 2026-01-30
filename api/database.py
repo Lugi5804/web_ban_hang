@@ -11,10 +11,15 @@ DATABASE_URL = os.environ.get("POSTGRES_URL") or os.environ.get("DATABASE_URL")
 if not DATABASE_URL:
     DATABASE_URL = "sqlite:///./test.db"
     # Convert postgresql:// to postgresql+psycopg2:// for SQLModel/SQLAlchemy if needed
-elif DATABASE_URL.startswith("postgres://"):
-    DATABASE_URL = DATABASE_URL.replace("postgres://", "postgresql://", 1)
+    if DATABASE_URL.startswith("postgres://"):
+        DATABASE_URL = DATABASE_URL.replace("postgres://", "postgresql://", 1)
 
-engine = create_engine(DATABASE_URL, echo=True, pool_pre_ping=True)
+# Ensure SSL is used for remote connections (Supabase)
+connect_args = {}
+if "supabase.co" in DATABASE_URL:
+    connect_args = {"sslmode": "require"}
+
+engine = create_engine(DATABASE_URL, echo=True, pool_pre_ping=True, connect_args=connect_args)
 
 def create_db_and_tables():
     SQLModel.metadata.create_all(engine)

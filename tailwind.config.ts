@@ -14,6 +14,7 @@ const config: Config = {
             },
         },
     },
+    darkMode: 'class', // Disable system preference based dark mode
     plugins: [],
 };
 export default config;

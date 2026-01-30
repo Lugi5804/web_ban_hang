@@ -14,14 +14,12 @@ const suppliers = [
 
 export default function SupplierMarquee() {
     return (
-        <div className="py-12 bg-white dark:bg-zinc-950 border-y border-zinc-100 dark:border-zinc-900 overflow-hidden">
-            <div className="container mx-auto px-4 mb-4">
-                <h3 className="text-center text-sm font-bold text-zinc-400 uppercase tracking-widest">
-                    Đối tác tin cậy
-                </h3>
+        <div className="py-12 bg-slate-50 border-y border-zinc-200 overflow-hidden">
+            <div className="container mx-auto px-4 mb-8 text-center">
+                <h3 className="text-sm font-bold uppercase tracking-widest text-zinc-500">Đối tác tin cậy</h3>
             </div>
 
-            <div className="flex w-max">
+            <div className="relative flex overflow-x-hidden group">
                 <motion.div
                     animate={{ x: [0, -1000] }}
                     transition={{

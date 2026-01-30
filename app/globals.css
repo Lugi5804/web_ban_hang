@@ -3,24 +3,18 @@
 @tailwind utilities;
 
 :root {
-  --background: #f0f9ff;
-  /* Very light blue (Blue 50) */
+  --background: #f8fafc;
+  /* Slate 50 - Very clean light background */
   --foreground: #0f172a;
-  /* Slate 900 */
+  /* Slate 900 - High contrast text with blue undertone */
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #020617;
-    /* Slate 950 */
-    --foreground: #f8fafc;
-    /* Slate 50 */
-  }
-}
+/* Dark mode removed for Security Light Theme enforcement */
 
 body {
   color: var(--foreground);
-  background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+  /* Softer gradient: mostly white/slate-50 with very subtle blue tint at bottom right */
+  background: linear-gradient(135deg, #f8fafc 0%, #eff6ff 100%);
   min-height: 100vh;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;

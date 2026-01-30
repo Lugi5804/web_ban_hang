@@ -70,7 +70,7 @@ export default function Header() {
                     <motion.div
                         initial={{ height: 40, opacity: 1 }}
                         exit={{ height: 0, opacity: 0 }}
-                        className="bg-slate-50/80 dark:bg-zinc-900/80 border-b border-zinc-100 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400 text-xs overflow-hidden"
+                        className="bg-slate-50/80 border-b border-zinc-100 text-zinc-600 text-xs overflow-hidden"
                     >
                         <div className="container mx-auto h-full flex items-center justify-between px-4">
                             <div className="flex items-center gap-4">
@@ -116,7 +116,7 @@ export default function Header() {
             {/* Main Nav */}
             <div className={cn(
                 "w-full transition-all duration-300 backdrop-blur-md",
-                isScrolled ? "bg-white/80 dark:bg-zinc-900/80 shadow-lg py-2" : "bg-white/60 dark:bg-zinc-900/60 py-4"
+                isScrolled ? "bg-white/80 shadow-lg py-2" : "bg-white/60 py-4"
             )}>
                 <div className="container mx-auto px-4 flex items-center justify-between">
                     {/* Logo */}
@@ -134,7 +134,7 @@ export default function Header() {
                                 href={item.href}
                                 className={cn(
                                     "text-sm font-semibold transition-colors relative group",
-                                    pathname === item.href ? "text-blue-600" : "text-zinc-600 dark:text-zinc-400 hover:text-blue-500"
+                                    pathname === item.href ? "text-blue-600" : "text-zinc-600 hover:text-blue-500"
                                 )}
                             >
                                 {item.name}

@@ -27,9 +27,8 @@ export default function Home() {
                             key={i}
                             initial={{ opacity: 0, y: 20 }}
                             whileInView={{ opacity: 1, y: 0 }}
-                            transition={{ delay: i * 0.1 }}
                             viewport={{ once: true }}
-                            className="p-8 bg-white/70 dark:bg-zinc-900/70 backdrop-blur-md rounded-3xl text-center hover:shadow-xl transition-all border border-zinc-100 dark:border-zinc-800 group"
+                            className="p-8 bg-white/70 backdrop-blur-md rounded-3xl text-center hover:shadow-xl transition-all border border-zinc-100 group"
                         >
                             <div className="w-16 h-16 bg-white dark:bg-zinc-800 rounded-2xl flex items-center justify-center mx-auto mb-4 group-hover:bg-blue-600 transition-colors">
                                 <f.icon className="text-blue-600 group-hover:text-white transition-colors" size={32} />
@@ -56,9 +55,9 @@ export default function Home() {
                         <motion.div
                             key={item}
                             whileHover={{ y: -10 }}
-                            className="bg-white/70 dark:bg-zinc-900/70 backdrop-blur-md rounded-3xl overflow-hidden shadow-sm hover:shadow-2xl transition-all border border-zinc-100 dark:border-zinc-800"
+                            className="bg-white/70 backdrop-blur-md rounded-3xl overflow-hidden shadow-sm hover:shadow-2xl transition-all border border-zinc-100"
                         >
-                            <div className="h-64 bg-zinc-100 dark:bg-zinc-800 relative group overflow-hidden">
+                            <div className="h-64 bg-zinc-100 relative group overflow-hidden">
                                 <img
                                     src={`https://images.unsplash.com/photo-1558346490-a72e53ae2d4f?q=80&w=800&auto=format&fit=crop`}
                                     alt="Product"
