@@ -98,7 +98,7 @@ export default function Header() {
                                                     <button
                                                         key={lang.code}
                                                         className="block w-full text-left px-4 py-2 hover:bg-zinc-100 transition-colors text-sm"
-                                                        onClick={() => setIsLangOpen(false)}
+                                                        onClick={() => changeLanguage(lang.code)}
                                                     >
                                                         {lang.name}
                                                     </button>

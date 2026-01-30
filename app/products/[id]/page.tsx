@@ -5,14 +5,16 @@ import { motion } from 'framer-motion';
 import { ShoppingCart, Heart, Share2, Check, ArrowLeft, ShieldCheck, Truck, RotateCcw } from 'lucide-react';
 import Link from 'next/link';
 import { addToCart } from '@/lib/cart';
+import { useTranslation } from 'react-i18next';
 
 export default function ProductDetail() {
     const [quantity, setQuantity] = useState(1);
     const [selectedImage, setSelectedImage] = useState(0);
+    const { t, i18n } = useTranslation();
 
     const product = {
         id: 1, // This should normally come from the URL params or an API
-        name: "Công tắc cảm ứng thông minh 2 nút",
+        name: t('product_name'),
         price: 850000,
         image: "https://images.unsplash.com/photo-1558346490-a72e53ae2d4f?q=80&w=800"
     };
@@ -24,9 +26,9 @@ export default function ProductDetail() {
     ];
 
     return (
-        <div className="container mx-auto px-4 py-8">
+        <div key={i18n.language} className="container mx-auto px-4 py-8">
             <Link href="/products" className="inline-flex items-center gap-2 text-zinc-500 hover:text-blue-600 font-bold mb-8 transition-colors">
-                <ArrowLeft size={18} /> Quay lại cửa hàng
+                <ArrowLeft size={18} /> {t('back_to_shop')}
             </Link>
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-16">
@@ -60,14 +62,13 @@ export default function ProductDetail() {
                 <div className="sapce-y-8">
                     <div className="mb-8">
                         <span className="text-sm font-black uppercase text-blue-600 tracking-widest mb-4 block">Panasonic</span>
-                        <h1 className="text-5xl font-black mb-6 leading-tight">Công tắc cảm ứng thông minh 2 nút</h1>
+                        <h1 className="text-5xl font-black mb-6 leading-tight">{t('product_name')}</h1>
                         <div className="flex items-center gap-6 mb-8">
                             <span className="text-4xl font-black text-blue-600">850.000đ</span>
-                            <span className="px-3 py-1 bg-green-100 text-green-700 text-xs font-black rounded-full">CÒN HÀNG</span>
+                            <span className="px-3 py-1 bg-green-100 text-green-700 text-xs font-black rounded-full">{t('in_stock')}</span>
                         </div>
                         <p className="text-zinc-600 dark:text-zinc-400 text-lg leading-relaxed mb-8">
-                            Sản phẩm cao cấp với mặt kính cường lực chống trầy xước, hỗ trợ điều khiển từ xa qua smartphone.
-                            Thiết kế hiện đại chuẩn châu Âu, phù hợp cho mọi không gian sống thông minh.
+                            {t('product_desc')}
                         </p>
                     </div>
 
@@ -82,7 +83,7 @@ export default function ProductDetail() {
                                 onClick={() => addToCart(product, quantity)}
                                 className="flex-1 h-14 bg-blue-600 text-white rounded-2xl font-black flex items-center justify-center gap-2 hover:bg-blue-700 transition-all active:scale-95 shadow-xl shadow-blue-100"
                             >
-                                <ShoppingCart size={20} /> Thêm vào giỏ
+                                <ShoppingCart size={20} /> {t('add_to_cart')}
                             </button>
                             <button className="h-14 w-14 border border-zinc-200 rounded-2xl flex items-center justify-center hover:bg-zinc-50 transition-colors">
                                 <Heart size={20} />
@@ -90,7 +91,7 @@ export default function ProductDetail() {
                         </div>
 
                         <button className="w-full h-14 bg-blue-600 text-white rounded-2xl font-black shadow-xl shadow-blue-200">
-                            Mua ngay
+                            {t('buy_now')}
                         </button>
                     </div>
 
@@ -98,22 +99,22 @@ export default function ProductDetail() {
                         <div className="flex items-center gap-3">
                             <ShieldCheck className="text-blue-600" size={24} />
                             <div className="text-xs">
-                                <p className="font-bold">Bảo hành 24 tháng</p>
-                                <p className="text-zinc-500">Chính hãng 100%</p>
+                                <p className="font-bold">{t('warranty_title')}</p>
+                                <p className="text-zinc-500">{t('warranty_desc')}</p>
                             </div>
                         </div>
                         <div className="flex items-center gap-3">
                             <Truck className="text-blue-600" size={24} />
                             <div className="text-xs">
-                                <p className="font-bold">Giao hàng 2h</p>
-                                <p className="text-zinc-500">Khu vực nội thành</p>
+                                <p className="font-bold">{t('delivery_title')}</p>
+                                <p className="text-zinc-500">{t('delivery_desc')}</p>
                             </div>
                         </div>
                         <div className="flex items-center gap-3">
                             <RotateCcw className="text-blue-600" size={24} />
                             <div className="text-xs">
-                                <p className="font-bold">Đổi trả 7 ngày</p>
-                                <p className="text-zinc-500">Lỗi từ nhà sản xuất</p>
+                                <p className="font-bold">{t('return_title')}</p>
+                                <p className="text-zinc-500">{t('return_desc')}</p>
                             </div>
                         </div>
                     </div>
