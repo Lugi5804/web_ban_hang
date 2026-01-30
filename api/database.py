@@ -27,7 +27,14 @@ if "supabase.co" in DATABASE_URL:
 
 print(f"Connecting to DB: {DATABASE_URL.split('@')[-1] if '@' in DATABASE_URL else 'LOCAL/SQLITE'}")
 
-engine = create_engine(DATABASE_URL, echo=True, pool_pre_ping=True, connect_args=connect_args)
+try:
+    engine = create_engine(DATABASE_URL, echo=True, pool_pre_ping=True, connect_args=connect_args)
+except Exception as e:
+    print(f"Failed to create engine with provided URL: {e}")
+    # Fallback to in-memory SQLite to allow app to boot and show error
+    DATABASE_URL = "sqlite://"
+    connect_args = {}
+    engine = create_engine(DATABASE_URL, echo=True, connect_args=connect_args)
 
 def create_db_and_tables():
     SQLModel.metadata.create_all(engine)

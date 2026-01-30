@@ -7,17 +7,17 @@ import os
 
 # Fix import paths for Vercel vs Local
 try:
-    from .database import get_session, create_db_and_tables
+    from .database import get_session, create_db_and_tables, engine
     from .models import Product, News, Category, SiteConfig, Supplier, User
 except ImportError:
     # If Vercel runs this as top-level script, try absolute imports or different path
     try:
-        from api.database import get_session, create_db_and_tables
+        from api.database import get_session, create_db_and_tables, engine
         from api.models import Product, News, Category, SiteConfig, Supplier, User
     except ImportError:
         # Last resort for direct execution inside api folder
         sys.path.append(os.path.dirname(os.path.abspath(__file__)))
-        from database import get_session, create_db_and_tables
+        from database import get_session, create_db_and_tables, engine
         from models import Product, News, Category, SiteConfig, Supplier, User
 
 app = FastAPI()
@@ -38,11 +38,15 @@ def root_api():
 @app.get("/api/debug")
 def debug_env():
     import os
+    # Check if we fell back to SQLite despite having a POSTGRES_URL
+    is_fallback = "sqlite" in engine.name and "POSTGRES_URL" in os.environ
+    
     return {
         "vercel_env": os.environ.get("VERCEL"),
         "has_postgres_url": "POSTGRES_URL" in os.environ,
-        "has_database_url": "DATABASE_URL" in os.environ,
-        "db_url_prefix": os.environ.get("POSTGRES_URL", "")[:10] if os.environ.get("POSTGRES_URL") else "None"
+        "active_db_type": engine.name,
+        "is_fallback_mode": is_fallback,
+        "connection_hint": "If is_fallback_mode is true, your POSTGRES_URL has a syntax error (check special chars in password)."
     }
 
 @app.get("/api/seed")
