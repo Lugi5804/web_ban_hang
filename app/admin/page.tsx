@@ -64,12 +64,161 @@ export default function AdminDashboard() {
         }
     }, [activeTab]);
 
+    const [isModalOpen, setIsModalOpen] = useState(false);
+    const [editingItem, setEditingItem] = useState<any>(null); // Type loose for simplicity in this mixed form
+    const [formData, setFormData] = useState<any>({});
+
+    const openModal = (item: any = null) => {
+        setEditingItem(item);
+        setFormData(item || {}); // If item exists, fill form, else empty
+        setIsModalOpen(true);
+    };
+
+    const closeModal = () => {
+        setIsModalOpen(false);
+        setEditingItem(null);
+        setFormData({});
+    };
+
+    const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
+        const { name, value } = e.target;
+        setFormData({ ...formData, [name]: value });
+    };
+
+    const handleSave = async (e: React.FormEvent) => {
+        e.preventDefault();
+        setLoading(true);
+        const isEdit = !!editingItem;
+        const endpoint = activeTab === 'products' ? '/api/products' : '/api/news';
+        const url = isEdit ? `${endpoint}/${editingItem.id}` : endpoint;
+        const method = isEdit ? 'PUT' : 'POST';
+
+        try {
+            const res = await fetch(url, {
+                method,
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(formData),
+            });
+
+            if (res.ok) {
+                // Refresh data
+                const refreshRes = await fetch(endpoint);
+                const newData = await refreshRes.json();
+                if (activeTab === 'products') setProducts(newData);
+                else setNews(newData);
+                closeModal();
+            } else {
+                alert("Lỗi khi lưu dữ liệu");
+            }
+        } catch (error) {
+            console.error("Save error:", error);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const handleDelete = async (id: number) => {
+        if (!confirm("Bạn có chắc chắn muốn xóa không?")) return;
+        setLoading(true);
+        const endpoint = activeTab === 'products' ? '/api/products' : '/api/news';
+        try {
+            const res = await fetch(`${endpoint}/${id}`, { method: 'DELETE' });
+            if (res.ok) {
+                // Refresh data
+                const refreshRes = await fetch(endpoint);
+                const newData = await refreshRes.json();
+                if (activeTab === 'products') setProducts(newData);
+                else setNews(newData);
+            } else {
+                alert("Lỗi khi xóa dữ liệu");
+            }
+        } catch (error) {
+            console.error("Delete error:", error);
+        } finally {
+            setLoading(false);
+        }
+    };
+
     return (
         <div className="flex min-h-screen bg-zinc-50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 font-sans">
-            {/* Force Dark Mode for Admin Panel visually if system is light, or just rely on dark classes if parent has 'dark'. 
-                 Since we removed Header/Footer which controlled theme somewhat, we might want to ensure this div has 'dark' class if we want Always Dark Admin.
-                 For now, we just use the system preference support via 'dark:'. 
-                 But user asked "trang admin ... để tối màu". Implementation: Let's assume standard behavior for now. */}
+            {/* Modal */}
+            {isModalOpen && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+                    <div className="bg-white dark:bg-zinc-900 rounded-3xl shadow-2xl w-full max-w-lg overflow-hidden border border-zinc-200 dark:border-zinc-800">
+                        <div className="p-6 border-b border-zinc-100 dark:border-zinc-800 flex justify-between items-center">
+                            <h2 className="text-xl font-black">
+                                {editingItem ? 'Cập nhật' : 'Thêm mới'} {activeTab === 'products' ? 'Sản phẩm' : 'Tin tức'}
+                            </h2>
+                            <button onClick={closeModal} className="text-zinc-400 hover:text-zinc-900 dark:hover:text-white">✕</button>
+                        </div>
+                        <form onSubmit={handleSave} className="p-6 space-y-4">
+                            {activeTab === 'products' ? (
+                                <>
+                                    <div>
+                                        <label className="block text-xs font-bold uppercase text-zinc-500 mb-1">Tên sản phẩm</label>
+                                        <input required name="name" value={formData.name || ''} onChange={handleInputChange} className="w-full p-3 rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700" placeholder="VD: Công tắc..." />
+                                    </div>
+                                    <div className="grid grid-cols-2 gap-4">
+                                        <div>
+                                            <label className="block text-xs font-bold uppercase text-zinc-500 mb-1">Slug (URL)</label>
+                                            <input required name="slug" value={formData.slug || ''} onChange={handleInputChange} className="w-full p-3 rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700" placeholder="cong-tac-..." />
+                                        </div>
+                                        <div>
+                                            <label className="block text-xs font-bold uppercase text-zinc-500 mb-1">Giá (VNĐ)</label>
+                                            <input required type="number" name="price" value={formData.price || ''} onChange={handleInputChange} className="w-full p-3 rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700" placeholder="0" />
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <label className="block text-xs font-bold uppercase text-zinc-500 mb-1">Ảnh (URL)</label>
+                                        <input required name="image_url" value={formData.image_url || ''} onChange={handleInputChange} className="w-full p-3 rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700" placeholder="https://..." />
+                                    </div>
+                                    <div className="grid grid-cols-2 gap-4">
+                                        <div>
+                                            <label className="block text-xs font-bold uppercase text-zinc-500 mb-1">Kho</label>
+                                            <input required type="number" name="stock" value={formData.stock || 0} onChange={handleInputChange} className="w-full p-3 rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700" />
+                                        </div>
+                                        <div>
+                                            <label className="block text-xs font-bold uppercase text-zinc-500 mb-1">Category ID</label>
+                                            <input required type="number" name="category_id" value={formData.category_id || 1} onChange={handleInputChange} className="w-full p-3 rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700" />
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <label className="block text-xs font-bold uppercase text-zinc-500 mb-1">Mô tả</label>
+                                        <textarea required name="description" value={formData.description || ''} onChange={handleInputChange} className="w-full p-3 rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 h-24" placeholder="Mô tả sản phẩm..."></textarea>
+                                    </div>
+                                </>
+                            ) : (
+                                <>
+                                    <div>
+                                        <label className="block text-xs font-bold uppercase text-zinc-500 mb-1">Tiêu đề</label>
+                                        <input required name="title" value={formData.title || ''} onChange={handleInputChange} className="w-full p-3 rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700" placeholder="Tiêu đề bài viết..." />
+                                    </div>
+                                    <div>
+                                        <label className="block text-xs font-bold uppercase text-zinc-500 mb-1">Slug (URL)</label>
+                                        <input required name="slug" value={formData.slug || ''} onChange={handleInputChange} className="w-full p-3 rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700" placeholder="tieu-de-bai-viet" />
+                                    </div>
+                                    <div>
+                                        <label className="block text-xs font-bold uppercase text-zinc-500 mb-1">Ảnh Thumbnail (URL)</label>
+                                        <input required name="thumbnail_url" value={formData.thumbnail_url || ''} onChange={handleInputChange} className="w-full p-3 rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700" placeholder="https://..." />
+                                    </div>
+                                    <div>
+                                        <label className="block text-xs font-bold uppercase text-zinc-500 mb-1">Tác giả</label>
+                                        <input required name="author" value={formData.author || 'Admin'} onChange={handleInputChange} className="w-full p-3 rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700" />
+                                    </div>
+                                    <div>
+                                        <label className="block text-xs font-bold uppercase text-zinc-500 mb-1">Nội dung</label>
+                                        <textarea required name="content" value={formData.content || ''} onChange={handleInputChange} className="w-full p-3 rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 h-32" placeholder="Nội dung bài viết..."></textarea>
+                                    </div>
+                                </>
+                            )}
+                            <div className="pt-4 flex justify-end gap-3">
+                                <button type="button" onClick={closeModal} className="px-6 py-3 rounded-xl font-bold hover:bg-zinc-100 dark:hover:bg-zinc-800">Hủy</button>
+                                <button type="submit" className="px-6 py-3 bg-blue-600 text-white rounded-xl font-bold shadow-lg shadow-blue-200 dark:shadow-blue-900/20 hover:bg-blue-700">Lưu thay đổi</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            )}
 
             {/* Sidebar */}
             <aside className="w-72 bg-white/80 dark:bg-zinc-900/80 backdrop-blur-xl border-r border-zinc-200 dark:border-zinc-800 p-8 space-y-12">
@@ -106,9 +255,11 @@ export default function AdminDashboard() {
                         <h1 className="text-4xl font-black mb-2">{tabs.find(t => t.id === activeTab)?.label}</h1>
                         <p className="text-zinc-500 text-sm">Quản lý nội dung hệ thống</p>
                     </div>
-                    <button className="px-6 py-3 bg-blue-600 text-white rounded-2xl font-black flex items-center gap-2 shadow-xl shadow-blue-200 dark:shadow-none">
-                        <Plus size={20} /> Thêm mới
-                    </button>
+                    {(activeTab === 'products' || activeTab === 'news') && (
+                        <button onClick={() => openModal()} className="px-6 py-3 bg-blue-600 text-white rounded-2xl font-black flex items-center gap-2 shadow-xl shadow-blue-200 dark:shadow-none hover:bg-blue-700 transition">
+                            <Plus size={20} /> Thêm mới
+                        </button>
+                    )}
                 </div>
 
                 {/* Content Area */}
@@ -134,8 +285,8 @@ export default function AdminDashboard() {
                                                 <td className="px-8 py-6 text-blue-600 font-bold">{product.price.toLocaleString()}đ</td>
                                                 <td className="px-8 py-6">{product.stock}</td>
                                                 <td className="px-8 py-6 text-right space-x-2">
-                                                    <button className="p-2 text-zinc-400 hover:text-blue-600 transition-colors"><Edit2 size={16} /></button>
-                                                    <button className="p-2 text-zinc-400 hover:text-red-500 transition-colors"><Trash2 size={16} /></button>
+                                                    <button onClick={() => openModal(product)} className="p-2 text-zinc-400 hover:text-blue-600 transition-colors"><Edit2 size={16} /></button>
+                                                    <button onClick={() => handleDelete(product.id)} className="p-2 text-zinc-400 hover:text-red-500 transition-colors"><Trash2 size={16} /></button>
                                                 </td>
                                             </tr>
                                         ))}
@@ -158,8 +309,8 @@ export default function AdminDashboard() {
                                                 <td className="px-8 py-6 font-bold">{item.title}</td>
                                                 <td className="px-8 py-6">{item.author}</td>
                                                 <td className="px-8 py-6 text-right space-x-2">
-                                                    <button className="p-2 text-zinc-400 hover:text-blue-600 transition-colors"><Edit2 size={16} /></button>
-                                                    <button className="p-2 text-zinc-400 hover:text-red-500 transition-colors"><Trash2 size={16} /></button>
+                                                    <button onClick={() => openModal(item)} className="p-2 text-zinc-400 hover:text-blue-600 transition-colors"><Edit2 size={16} /></button>
+                                                    <button onClick={() => handleDelete(item.id)} className="p-2 text-zinc-400 hover:text-red-500 transition-colors"><Trash2 size={16} /></button>
                                                 </td>
                                             </tr>
                                         ))}

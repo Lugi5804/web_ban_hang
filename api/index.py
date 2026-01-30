@@ -180,6 +180,41 @@ def get_product(product_id: int, session: Session = Depends(get_session)):
         raise HTTPException(status_code=404, detail="Product not found")
     return product
 
+@app.post("/api/products", response_model=Product)
+def create_product(product: Product, session: Session = Depends(get_session)):
+    session.add(product)
+    session.commit()
+    session.refresh(product)
+    return product
+
+@app.put("/api/products/{product_id}", response_model=Product)
+def update_product(product_id: int, product_data: Product, session: Session = Depends(get_session)):
+    product = session.get(Product, product_id)
+    if not product:
+        raise HTTPException(status_code=404, detail="Product not found")
+    
+    product_dict = product_data.dict(exclude_unset=True)
+    # Avoid overwriting ID
+    if "id" in product_dict:
+        del product_dict["id"]
+        
+    for key, value in product_dict.items():
+        setattr(product, key, value)
+        
+    session.add(product)
+    session.commit()
+    session.refresh(product)
+    return product
+
+@app.delete("/api/products/{product_id}")
+def delete_product(product_id: int, session: Session = Depends(get_session)):
+    product = session.get(Product, product_id)
+    if not product:
+        raise HTTPException(status_code=404, detail="Product not found")
+    session.delete(product)
+    session.commit()
+    return {"message": "Product deleted successfully"}
+
 # --- Categories ---
 @app.get("/api/categories", response_model=List[Category])
 def get_categories(session: Session = Depends(get_session)):
@@ -196,6 +231,40 @@ def get_news_item(news_id: int, session: Session = Depends(get_session)):
     if not news:
         raise HTTPException(status_code=404, detail="News not found")
     return news
+
+@app.post("/api/news", response_model=News)
+def create_news(news: News, session: Session = Depends(get_session)):
+    session.add(news)
+    session.commit()
+    session.refresh(news)
+    return news
+
+@app.put("/api/news/{news_id}", response_model=News)
+def update_news(news_id: int, news_data: News, session: Session = Depends(get_session)):
+    news = session.get(News, news_id)
+    if not news:
+        raise HTTPException(status_code=404, detail="News not found")
+        
+    news_dict = news_data.dict(exclude_unset=True)
+    if "id" in news_dict:
+        del news_dict["id"]
+        
+    for key, value in news_dict.items():
+        setattr(news, key, value)
+        
+    session.add(news)
+    session.commit()
+    session.refresh(news)
+    return news
+
+@app.delete("/api/news/{news_id}")
+def delete_news(news_id: int, session: Session = Depends(get_session)):
+    news = session.get(News, news_id)
+    if not news:
+        raise HTTPException(status_code=404, detail="News not found")
+    session.delete(news)
+    session.commit()
+    return {"message": "News deleted successfully"}
 
 # --- Site Config ---
 @app.get("/api/config")
