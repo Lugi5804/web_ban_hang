@@ -1,11 +1,44 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import Link from 'next/link';
-import { Mail, Lock, LogIn, Chrome, Github } from 'lucide-react';
+import { Mail, Lock, LogIn, Chrome, Github, Loader2 } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { createClient } from '@/lib/supabase/client';
 
 export default function Login() {
+    const [email, setEmail] = useState('');
+    const [password, setPassword] = useState('');
+    const [loading, setLoading] = useState(false);
+    const [error, setError] = useState<string | null>(null);
+    const router = useRouter();
+    const supabase = createClient();
+
+    const handleLogin = async (e: React.FormEvent) => {
+        e.preventDefault();
+        setLoading(true);
+        setError(null);
+
+        try {
+            const { error: signInError } = await supabase.auth.signInWithPassword({
+                email,
+                password,
+            });
+
+            if (signInError) {
+                setError(signInError.message);
+            } else {
+                router.push('/');
+                router.refresh();
+            }
+        } catch (err: any) {
+            setError('Đã xảy ra lỗi. Vui lòng thử lại.');
+        } finally {
+            setLoading(false);
+        }
+    };
+
     return (
         <div className="min-h-[80vh] flex items-center justify-center bg-zinc-50 dark:bg-zinc-950 px-4">
             <motion.div
@@ -22,7 +55,12 @@ export default function Login() {
                     <p className="text-zinc-500 text-sm">Đăng nhập tài khoản Luongxeom Shop của bạn</p>
                 </div>
 
-                <form className="space-y-6 relative">
+                <form onSubmit={handleLogin} className="space-y-6 relative">
+                    {error && (
+                        <div className="p-3 text-sm text-red-500 bg-red-50 dark:bg-red-900/10 border border-red-200 dark:border-red-900/20 rounded-xl text-center">
+                            {error}
+                        </div>
+                    )}
                     <div className="space-y-2">
                         <label className="text-xs font-black uppercase text-zinc-500 ml-4">Email</label>
                         <div className="relative">
@@ -31,6 +69,9 @@ export default function Login() {
                                 type="email"
                                 placeholder="email@example.com"
                                 className="w-full bg-zinc-100 dark:bg-zinc-800 border-none rounded-2xl px-14 py-4 focus:ring-2 focus:ring-blue-600 transition-all font-medium"
+                                value={email}
+                                onChange={(e) => setEmail(e.target.value)}
+                                required
                             />
                         </div>
                     </div>
@@ -46,12 +87,19 @@ export default function Login() {
                                 type="password"
                                 placeholder="••••••••"
                                 className="w-full bg-zinc-100 dark:bg-zinc-800 border-none rounded-2xl px-14 py-4 focus:ring-2 focus:ring-blue-600 transition-all font-medium"
+                                value={password}
+                                onChange={(e) => setPassword(e.target.value)}
+                                required
                             />
                         </div>
                     </div>
 
-                    <button className="w-full py-5 bg-blue-600 text-white rounded-2xl font-black shadow-xl shadow-blue-100 flex items-center justify-center gap-2 hover:bg-blue-700 transition-all active:scale-[0.98]">
-                        <LogIn size={20} /> Đăng nhập
+                    <button
+                        type="submit"
+                        disabled={loading}
+                        className="w-full py-5 bg-blue-600 text-white rounded-2xl font-black shadow-xl shadow-blue-100 flex items-center justify-center gap-2 hover:bg-blue-700 transition-all active:scale-[0.98] disabled:opacity-70 disabled:cursor-not-allowed"
+                    >
+                        {loading ? <Loader2 className="animate-spin" size={20} /> : <><LogIn size={20} /> Đăng nhập</>}
                     </button>
                 </form>
 
@@ -73,3 +121,4 @@ export default function Login() {
         </div>
     );
 }
+

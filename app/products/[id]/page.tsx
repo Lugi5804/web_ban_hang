@@ -1,161 +1,181 @@
 'use client';
 
-import React, { useState } from 'react';
-import { motion } from 'framer-motion';
-import { ShoppingCart, Heart, Share2, Check, ArrowLeft, ShieldCheck, Truck, RotateCcw } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { useParams } from 'next/navigation';
 import Link from 'next/link';
+import { motion } from 'framer-motion';
+import { Minus, Plus, ShoppingCart, Check, ArrowLeft, Truck, ShieldCheck, RefreshCcw } from 'lucide-react';
 import { addToCart } from '@/lib/cart';
 import { useTranslation } from 'react-i18next';
-import { useParams } from 'next/navigation';
 
 interface Product {
     id: number;
     name: string;
     price: number;
-    image_url: string;
     description: string;
+    image_url: string;
+    category_id: number;
     stock: number;
-    category_id?: number;
+    is_featured: boolean;
+}
+
+interface Category {
+    id: number;
+    name: string;
 }
 
 export default function ProductDetail() {
-    const [quantity, setQuantity] = useState(1);
-    const [selectedImage, setSelectedImage] = useState(0);
-    const { t, i18n } = useTranslation();
     const params = useParams();
+    const { t } = useTranslation();
     const [product, setProduct] = useState<Product | null>(null);
+    const [category, setCategory] = useState<Category | null>(null);
+    const [quantity, setQuantity] = useState(1);
     const [loading, setLoading] = useState(true);
+    const [error, setError] = useState('');
 
-    React.useEffect(() => {
+    useEffect(() => {
+        const fetchProduct = async () => {
+            try {
+                const res = await fetch(`/api/products/${params.id}`);
+                const text = await res.text();
+                // console.log("Raw API Response:", text); // Debugging
+
+                if (!res.ok) {
+                    throw new Error(`Failed to fetch product: ${res.status} ${res.statusText}`);
+                }
+
+                let data;
+                try {
+                    data = JSON.parse(text);
+                } catch (e) {
+                    console.error("JSON Parse Error. Raw response:", text);
+                    throw new Error("Invalid API response format");
+                }
+                setProduct(data);
+
+                // Fetch category info if needed, or just display "Sản phẩm"
+                if (data.category_id) {
+                    // Optimistic or separate fetch if needed. For now we assume we might not need full category details immediately 
+                    // or we can fetch categories list and find.
+                    // But let's keep it simple.
+                }
+            } catch (err: any) {
+                setError(err.message);
+            } finally {
+                setLoading(false);
+            }
+        };
+
         if (params.id) {
-            fetch(`/api/products/${params.id}`)
-                .then(res => res.json())
-                .then(data => {
-                    setProduct(data);
-                    setLoading(false);
-                })
-                .catch(err => {
-                    console.error("Failed to fetch product", err);
-                    setLoading(false);
-                });
+            fetchProduct();
         }
     }, [params.id]);
 
-    if (loading) {
-        return <div className="container mx-auto px-4 py-20 text-center">Loading...</div>;
-    }
-
-    if (!product) {
-        return <div className="container mx-auto px-4 py-20 text-center">Product not found</div>;
-    }
-
-    // Adapt product for cart (cart expects 'image', API returns 'image_url')
-    const cartProduct = {
-        ...product,
-        image: product.image_url
+    const handleAddToCart = () => {
+        if (product) {
+            addToCart({ ...product, image: product.image_url }, quantity);
+            // Could add toast notification here
+            window.dispatchEvent(new Event('cart-updated'));
+        }
     };
 
-    const images = [
-        product.image_url,
-        // Add more placeholders if needed or just use the main image
-        "https://images.unsplash.com/photo-1565814636199-ae8133055c1c?q=80&w=800",
-        "https://images.unsplash.com/photo-1544724569-5f546fd6f2b5?q=80&w=800",
-    ];
+    if (loading) return <div className="min-h-screen pt-32 pb-20 flex justify-center items-center">Loading...</div>;
+    if (error || !product) return (
+        <div className="min-h-screen pt-32 pb-20 container mx-auto px-4 text-center">
+            <h1 className="text-2xl font-bold text-red-500 mb-4">Oops! Product not found.</h1>
+            <Link href="/products" className="text-blue-600 hover:underline flex items-center justify-center gap-2">
+                <ArrowLeft size={16} /> Back to Shop
+            </Link>
+        </div>
+    );
 
     return (
-        <div key={i18n.language} className="container mx-auto px-4 py-8">
-            <Link href="/products" className="inline-flex items-center gap-2 text-zinc-500 hover:text-blue-600 font-bold mb-8 transition-colors">
-                <ArrowLeft size={18} /> {t('back_to_shop')}
+        <div className="container mx-auto px-4 py-8">
+            <Link href="/products" className="inline-flex items-center gap-2 text-zinc-500 hover:text-blue-600 mb-8 transition-colors">
+                <ArrowLeft size={16} /> {t('back_to_shop', 'Quay lại cửa hàng')}
             </Link>
 
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-16">
-                {/* Gallery */}
-                <div className="space-y-6">
-                    <motion.div
-                        initial={{ opacity: 0, scale: 0.9 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        className="aspect-square rounded-[3rem] overflow-hidden bg-zinc-100 dark:bg-zinc-900 border border-zinc-100 dark:border-zinc-800"
-                    >
-                        <img
-                            src={images[selectedImage]}
-                            alt="Product"
-                            className="w-full h-full object-cover transition-transform duration-700 hover:scale-110"
-                        />
-                    </motion.div>
-                    <div className="flex gap-4">
-                        {images.map((img, i) => (
-                            <button
-                                key={i}
-                                onClick={() => setSelectedImage(i)}
-                                className={`w-24 h-24 rounded-2xl overflow-hidden border-4 transition-all ${selectedImage === i ? "border-blue-600 scale-105" : "border-transparent opacity-60 hover:opacity-100"}`}
-                            >
-                                <img src={img} alt="Thumb" className="w-full h-full object-cover" />
-                            </button>
-                        ))}
-                    </div>
-                </div>
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
+                {/* Image Section */}
+                <motion.div
+                    initial={{ opacity: 0, x: -20 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    className="bg-zinc-100 rounded-3xl overflow-hidden aspect-square relative group"
+                >
+                    <img
+                        src={product.image_url}
+                        alt={product.name}
+                        className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                    />
+                </motion.div>
 
-                {/* Info */}
-                <div className="sapce-y-8">
-                    <div className="mb-8">
-                        <span className="text-sm font-black uppercase text-blue-600 tracking-widest mb-4 block">Panasonic</span>
-                        <h1 className="text-5xl font-black mb-6 leading-tight">{product.name}</h1>
-                        <div className="flex items-center gap-6 mb-8">
-                            <span className="text-4xl font-black text-blue-600">{product.price.toLocaleString()}đ</span>
-                            <span className="px-3 py-1 bg-green-100 text-green-700 text-xs font-black rounded-full">{t('in_stock')}</span>
-                        </div>
-                        <p className="text-zinc-600 dark:text-zinc-400 text-lg leading-relaxed mb-8">
-                            {product.description}
-                        </p>
+                {/* Details Section */}
+                <motion.div
+                    initial={{ opacity: 0, x: 20 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    className="space-y-6"
+                >
+                    <div>
+                        <span className="text-blue-600 font-bold uppercase tracking-wider text-xs">ID: {product.id}</span>
+                        <h1 className="text-3xl md:text-4xl font-black text-zinc-900 mt-2">{product.name}</h1>
                     </div>
 
-                    <div className="flex flex-col gap-6 mb-12">
-                        <div className="flex items-center gap-4">
-                            <div className="flex items-center bg-zinc-100 dark:bg-zinc-900 rounded-2xl p-2 h-14 w-40 justify-between px-4">
-                                <button onClick={() => setQuantity(Math.max(1, quantity - 1))} className="p-2 font-black text-xl hover:text-blue-600">-</button>
-                                <span className="font-black text-lg">{quantity}</span>
-                                <button onClick={() => setQuantity(quantity + 1)} className="p-2 font-black text-xl hover:text-blue-600">+</button>
-                            </div>
+                    <p className="text-3xl font-bold text-blue-600">
+                        {product.price.toLocaleString()}đ
+                    </p>
+
+                    <div className="prose prose-zinc text-zinc-600">
+                        <p>{product.description}</p>
+                    </div>
+
+                    <div className="flex items-center gap-4 py-6 border-y border-zinc-100">
+                        <div className="flex items-center bg-zinc-100 rounded-full">
                             <button
-                                onClick={() => addToCart(cartProduct, quantity)}
-                                className="flex-1 h-14 bg-blue-600 text-white rounded-2xl font-black flex items-center justify-center gap-2 hover:bg-blue-700 transition-all active:scale-95 shadow-xl shadow-blue-100"
+                                onClick={() => setQuantity(Math.max(1, quantity - 1))}
+                                className="w-10 h-10 flex items-center justify-center text-zinc-600 hover:text-black transition-colors"
                             >
-                                <ShoppingCart size={20} /> {t('add_to_cart')}
+                                <Minus size={16} />
                             </button>
-                            <button className="h-14 w-14 border border-zinc-200 rounded-2xl flex items-center justify-center hover:bg-zinc-50 transition-colors">
-                                <Heart size={20} />
+                            <span className="w-12 text-center font-bold text-lg">{quantity}</span>
+                            <button
+                                onClick={() => setQuantity(quantity + 1)}
+                                className="w-10 h-10 flex items-center justify-center text-zinc-600 hover:text-black transition-colors"
+                            >
+                                <Plus size={16} />
                             </button>
                         </div>
 
-                        <button className="w-full h-14 bg-blue-600 text-white rounded-2xl font-black shadow-xl shadow-blue-200">
-                            {t('buy_now')}
+                        <button
+                            onClick={handleAddToCart}
+                            className="flex-1 py-3 px-6 bg-blue-600 text-white rounded-full font-bold hover:bg-blue-700 transition-all active:scale-95 shadow-lg shadow-blue-200 flex items-center justify-center gap-2"
+                        >
+                            <ShoppingCart size={20} />
+                            {t('add_to_cart', 'Thêm vào giỏ')}
                         </button>
                     </div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-12 border-t border-zinc-100 dark:border-zinc-800">
-                        <div className="flex items-center gap-3">
-                            <ShieldCheck className="text-blue-600" size={24} />
-                            <div className="text-xs">
-                                <p className="font-bold">{t('warranty_title')}</p>
-                                <p className="text-zinc-500">{t('warranty_desc')}</p>
+                    {/* Features / Trust Badges */}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div className="flex items-start gap-3 p-4 bg-zinc-50/50 rounded-2xl border border-zinc-100">
+                            <div className="p-2 bg-blue-100 text-blue-600 rounded-lg">
+                                <ShieldCheck size={20} />
+                            </div>
+                            <div>
+                                <h4 className="font-bold text-sm text-zinc-900">{t('warranty_title', 'Bảo hành chính hãng')}</h4>
+                                <p className="text-xs text-zinc-500">{t('warranty_desc', 'Cam kết 100%')}</p>
                             </div>
                         </div>
-                        <div className="flex items-center gap-3">
-                            <Truck className="text-blue-600" size={24} />
-                            <div className="text-xs">
-                                <p className="font-bold">{t('delivery_title')}</p>
-                                <p className="text-zinc-500">{t('delivery_desc')}</p>
+                        <div className="flex items-start gap-3 p-4 bg-zinc-50/50 rounded-2xl border border-zinc-100">
+                            <div className="p-2 bg-green-100 text-green-600 rounded-lg">
+                                <Truck size={20} />
                             </div>
-                        </div>
-                        <div className="flex items-center gap-3">
-                            <RotateCcw className="text-blue-600" size={24} />
-                            <div className="text-xs">
-                                <p className="font-bold">{t('return_title')}</p>
-                                <p className="text-zinc-500">{t('return_desc')}</p>
+                            <div>
+                                <h4 className="font-bold text-sm text-zinc-900">{t('delivery_title', 'Giao hàng nhanh')}</h4>
+                                <p className="text-xs text-zinc-500">{t('delivery_desc', 'Toàn quốc')}</p>
                             </div>
                         </div>
                     </div>
-                </div>
+                </motion.div>
             </div>
         </div>
     );

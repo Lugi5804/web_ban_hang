@@ -161,7 +161,7 @@ export default function Shop() {
                                     <div className="p-6">
                                         <Link href={`/products/${p.id}`}>
                                             <h3 className="font-bold text-lg mb-2 line-clamp-1 group-hover:text-blue-600 transition-colors">
-                                                {p.name}
+                                                [DB] {p.name}
                                             </h3>
                                         </Link>
                                         <div className="flex justify-between items-center">

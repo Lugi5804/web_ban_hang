@@ -2,10 +2,10 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import {
     Search, ShoppingCart, User, Phone, Mail, Facebook,
-    Menu, X, Globe, ChevronDown
+    Menu, X, Globe, ChevronDown, LogOut
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { clsx, type ClassValue } from 'clsx';
@@ -13,6 +13,8 @@ import { twMerge } from 'tailwind-merge';
 import { useTranslation } from 'react-i18next';
 import '@/lib/i18n';
 import { getCart } from '@/lib/cart';
+import { createClient } from '@/lib/supabase/client';
+import { User as SupabaseUser } from '@supabase/supabase-js';
 
 function cn(...inputs: ClassValue[]) {
     return twMerge(clsx(inputs));
@@ -30,8 +32,13 @@ export default function Header() {
     const [isLangOpen, setIsLangOpen] = useState(false);
     const [searchQuery, setSearchQuery] = useState('');
     const [cartCount, setCartCount] = useState(0);
+    const [user, setUser] = useState<SupabaseUser | null>(null);
+    const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
+
     const { t, i18n } = useTranslation();
     const pathname = usePathname();
+    const router = useRouter();
+    const supabase = createClient();
 
     useEffect(() => {
         const updateCart = () => {
@@ -44,15 +51,33 @@ export default function Header() {
         };
         window.addEventListener('scroll', handleScroll);
         window.addEventListener('cart-updated', updateCart);
+
+        const getUser = async () => {
+            const { data: { user } } = await supabase.auth.getUser();
+            setUser(user);
+        };
+        getUser();
+
+        const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+            setUser(session?.user ?? null);
+        });
+
         return () => {
             window.removeEventListener('scroll', handleScroll);
             window.removeEventListener('cart-updated', updateCart);
+            subscription.unsubscribe();
         };
     }, []);
 
     const changeLanguage = (lng: string) => {
         i18n.changeLanguage(lng);
         setIsLangOpen(false);
+    };
+
+    const handleSignOut = async () => {
+        await supabase.auth.signOut();
+        router.refresh();
+        setIsUserMenuOpen(false);
     };
 
     const navItems = [
@@ -168,9 +193,40 @@ export default function Header() {
                             )}
                         </Link>
 
-                        <Link href="/auth/login" className="p-2 text-zinc-600 dark:text-zinc-400 hover:text-blue-600 transition-colors">
-                            <User size={22} />
-                        </Link>
+                        {user ? (
+                            <div className="relative">
+                                <button
+                                    className="p-2 text-blue-600 dark:text-blue-400 hover:text-blue-700 transition-colors flex items-center gap-1"
+                                    onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
+                                >
+                                    <User size={22} className="fill-current" />
+                                </button>
+                                <AnimatePresence>
+                                    {isUserMenuOpen && (
+                                        <motion.div
+                                            initial={{ opacity: 0, y: 10 }}
+                                            animate={{ opacity: 1, y: 0 }}
+                                            exit={{ opacity: 0, y: 10 }}
+                                            className="absolute right-0 mt-2 w-48 bg-white dark:bg-zinc-900 shadow-xl rounded-lg overflow-hidden z-50 border border-zinc-100 dark:border-zinc-800"
+                                        >
+                                            <div className="px-4 py-3 border-b border-zinc-100 dark:border-zinc-800">
+                                                <p className="text-sm font-bold truncate">{user.email}</p>
+                                            </div>
+                                            <button
+                                                onClick={handleSignOut}
+                                                className="w-full text-left px-4 py-3 text-sm text-red-500 hover:bg-zinc-50 dark:hover:bg-zinc-800/50 flex items-center gap-2"
+                                            >
+                                                <LogOut size={16} /> Đăng xuất
+                                            </button>
+                                        </motion.div>
+                                    )}
+                                </AnimatePresence>
+                            </div>
+                        ) : (
+                            <Link href="/auth/login" className="p-2 text-zinc-600 dark:text-zinc-400 hover:text-blue-600 transition-colors">
+                                <User size={22} />
+                            </Link>
+                        )}
 
                         <button
                             className="lg:hidden p-2 text-zinc-600"
@@ -203,12 +259,31 @@ export default function Header() {
                                 </Link>
                             ))}
                             <hr />
-                            <Link href="/auth/login" className="text-xl font-medium" onClick={() => setIsMobileMenuOpen(false)}>
-                                Đăng nhập
-                            </Link>
+                            {user ? (
+                                <>
+                                    <div className="text-sm font-bold text-zinc-500">{user.email}</div>
+                                    <button onClick={handleSignOut} className="text-xl font-medium text-red-500 text-left">
+                                        Đăng xuất
+                                    </button>
+                                </>
+                            ) : (
+                                <Link href="/auth/login" className="text-xl font-medium" onClick={() => setIsMobileMenuOpen(false)}>
+                                    Đăng nhập
+                                </Link>
+                            )}
+
                             <div className="flex gap-4">
                                 {languages.map(lang => (
-                                    <button key={lang.code} className="px-4 py-2 border rounded-full text-sm">
+                                    <button
+                                        key={lang.code}
+                                        className={cn(
+                                            i18n.language === lang.code ? "bg-blue-600 text-white border-blue-600" : "bg-white text-zinc-600 border-zinc-200"
+                                        )}
+                                        onClick={() => {
+                                            changeLanguage(lang.code);
+                                            setIsMobileMenuOpen(false);
+                                        }}
+                                    >
                                         {lang.name}
                                     </button>
                                 ))}
@@ -217,6 +292,6 @@ export default function Header() {
                     </motion.div>
                 )}
             </AnimatePresence>
-        </header>
+        </header >
     );
 }
