@@ -23,19 +23,20 @@ export default function Register() {
         setMessage(null);
 
         try {
-            const { error: signUpError } = await supabase.auth.signUp({
+            const { data, error: signUpError } = await supabase.auth.signUp({
                 email,
                 password,
-                options: {
-                    emailRedirectTo: `${location.origin}/auth/callback`,
-                },
             });
 
             if (signUpError) {
                 setError(signUpError.message);
+            } else if (data.user && data.user.identities?.length === 0) {
+                setError('Email này đã được đăng ký.');
             } else {
-                setMessage('Đăng ký thành công! Vui lòng kiểm tra email để xác nhận.');
-                // Optional: router.push('/auth/login');
+                setMessage('Đăng ký thành công! Bạn có thể đăng nhập ngay bây giờ.');
+                // Clear inputs
+                setEmail('');
+                setPassword('');
             }
         } catch (err: any) {
             setError('Đã xảy ra lỗi. Vui lòng thử lại.');

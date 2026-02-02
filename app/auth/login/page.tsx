@@ -27,7 +27,7 @@ export default function Login() {
             });
 
             if (signInError) {
-                setError(signInError.message);
+                setError('Email hoặc mật khẩu không chính xác.');
             } else {
                 router.push('/');
                 router.refresh();

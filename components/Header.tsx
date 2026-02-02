@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import {
@@ -26,11 +26,35 @@ const languages = [
     { code: 'zh', name: '中文' },
 ];
 
+interface ProductResult {
+    id: number;
+    name: string;
+    price: number;
+    image_url: string;
+}
+
+interface NewsResult {
+    id: number;
+    title: string;
+}
+
+interface SearchResult {
+    products: ProductResult[];
+    news: NewsResult[];
+}
+
 export default function Header() {
     const [isScrolled, setIsScrolled] = useState(false);
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
     const [isLangOpen, setIsLangOpen] = useState(false);
+
+    // Search State
     const [searchQuery, setSearchQuery] = useState('');
+    const [searchResults, setSearchResults] = useState<SearchResult>({ products: [], news: [] });
+    const [isSearchFocused, setIsSearchFocused] = useState(false);
+    const [isSearching, setIsSearching] = useState(false);
+    const searchRef = useRef<HTMLDivElement>(null);
+
     const [cartCount, setCartCount] = useState(0);
     const [user, setUser] = useState<SupabaseUser | null>(null);
     const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
@@ -52,6 +76,14 @@ export default function Header() {
         window.addEventListener('scroll', handleScroll);
         window.addEventListener('cart-updated', updateCart);
 
+        // Close search on click outside
+        const handleClickOutside = (event: MouseEvent) => {
+            if (searchRef.current && !searchRef.current.contains(event.target as Node)) {
+                setIsSearchFocused(false);
+            }
+        };
+        document.addEventListener('mousedown', handleClickOutside);
+
         const getUser = async () => {
             const { data: { user } } = await supabase.auth.getUser();
             setUser(user);
@@ -65,9 +97,33 @@ export default function Header() {
         return () => {
             window.removeEventListener('scroll', handleScroll);
             window.removeEventListener('cart-updated', updateCart);
+            document.removeEventListener('mousedown', handleClickOutside);
             subscription.unsubscribe();
         };
     }, []);
+
+    // Search Effect (Debounced)
+    useEffect(() => {
+        if (!searchQuery.trim()) {
+            setSearchResults({ products: [], news: [] });
+            return;
+        }
+
+        const timer = setTimeout(async () => {
+            setIsSearching(true);
+            try {
+                const res = await fetch(`/api/search?q=${encodeURIComponent(searchQuery)}`);
+                const data = await res.json();
+                setSearchResults(data);
+            } catch (error) {
+                console.error("Search error", error);
+            } finally {
+                setIsSearching(false);
+            }
+        }, 500); // 500ms debounce
+
+        return () => clearTimeout(timer);
+    }, [searchQuery]);
 
     const changeLanguage = (lng: string) => {
         i18n.changeLanguage(lng);
@@ -109,7 +165,7 @@ export default function Header() {
                                         onClick={() => setIsLangOpen(!isLangOpen)}
                                         className="flex items-center gap-1 hover:text-zinc-300 transition-colors uppercase font-bold"
                                     >
-                                        <Globe size={12} /> {i18n.language.toUpperCase()} <ChevronDown size={10} />
+                                        <Globe size={12} /> {(i18n.language || 'vi').toUpperCase()} <ChevronDown size={10} />
                                     </button>
                                     <AnimatePresence>
                                         {isLangOpen && (
@@ -173,15 +229,74 @@ export default function Header() {
 
                     {/* Actions */}
                     <div className="flex items-center gap-4">
-                        <div className="hidden md:flex items-center relative">
+                        <div className="hidden md:flex items-center relative group" ref={searchRef}>
                             <input
                                 type="text"
                                 placeholder="Tìm kiếm..."
-                                className="pl-10 pr-4 py-2 rounded-full bg-zinc-100 dark:bg-zinc-800 border-none text-sm focus:ring-2 focus:ring-blue-500 transition-all w-48 focus:w-64"
+                                className="pl-10 pr-4 py-2 rounded-full bg-zinc-100 dark:bg-zinc-800 border-none text-sm focus:ring-2 focus:ring-blue-500 transition-all w-48 focus:w-80"
                                 value={searchQuery}
                                 onChange={(e) => setSearchQuery(e.target.value)}
+                                onFocus={() => setIsSearchFocused(true)}
                             />
                             <Search className="absolute left-3 text-zinc-400" size={16} />
+
+                            {/* Search Suggestions */}
+                            <AnimatePresence>
+                                {isSearchFocused && (searchQuery.length > 1 || searchResults.products.length > 0 || searchResults.news.length > 0) && (
+                                    <motion.div
+                                        initial={{ opacity: 0, y: 10 }}
+                                        animate={{ opacity: 1, y: 0 }}
+                                        exit={{ opacity: 0, y: 10 }}
+                                        className="absolute top-full left-0 right-0 mt-3 bg-white dark:bg-zinc-900 rounded-2xl shadow-2xl border border-zinc-100 dark:border-zinc-800 overflow-hidden z-[60]"
+                                    >
+                                        {isSearching ? (
+                                            <div className="p-4 text-center text-zinc-400 text-sm">Đang tìm...</div>
+                                        ) : (
+                                            <>
+                                                {searchResults.products.length > 0 && (
+                                                    <div className="p-2">
+                                                        <div className="px-3 py-1 text-[10px] font-black uppercase text-zinc-400 tracking-wider">Sản phẩm</div>
+                                                        {searchResults.products.map((p: ProductResult) => (
+                                                            <Link
+                                                                key={p.id}
+                                                                href={`/products/${p.id}`}
+                                                                onClick={() => setIsSearchFocused(false)}
+                                                                className="flex items-center gap-3 p-2 hover:bg-zinc-50 dark:hover:bg-zinc-800 rounded-xl transition-colors group/item"
+                                                            >
+                                                                <img src={p.image_url} alt={p.name} className="w-10 h-10 rounded-lg object-cover bg-zinc-100" />
+                                                                <div className="flex-1 min-w-0">
+                                                                    <p className="text-sm font-bold truncate text-zinc-700 dark:text-zinc-200 group-hover/item:text-blue-600 transition-colors">{p.name}</p>
+                                                                    <p className="text-xs text-red-500 font-bold">{p.price.toLocaleString()}đ</p>
+                                                                </div>
+                                                            </Link>
+                                                        ))}
+                                                    </div>
+                                                )}
+
+                                                {searchResults.news.length > 0 && (
+                                                    <div className="p-2 border-t border-zinc-100 dark:border-zinc-800">
+                                                        <div className="px-3 py-1 text-[10px] font-black uppercase text-zinc-400 tracking-wider">Tin tức</div>
+                                                        {searchResults.news.map((n: NewsResult) => (
+                                                            <Link
+                                                                key={n.id}
+                                                                href={`/news/${n.id}`}
+                                                                onClick={() => setIsSearchFocused(false)}
+                                                                className="block p-2 hover:bg-zinc-50 dark:hover:bg-zinc-800 rounded-xl transition-colors text-sm font-medium text-zinc-600 dark:text-zinc-300 truncate"
+                                                            >
+                                                                {n.title}
+                                                            </Link>
+                                                        ))}
+                                                    </div>
+                                                )}
+
+                                                {searchResults.products.length === 0 && searchResults.news.length === 0 && searchQuery.length > 2 && (
+                                                    <div className="p-4 text-center text-zinc-400 text-sm">Không tìm thấy kết quả</div>
+                                                )}
+                                            </>
+                                        )}
+                                    </motion.div>
+                                )}
+                            </AnimatePresence>
                         </div>
 
                         <Link href="/cart" className="relative p-2 text-zinc-600 dark:text-zinc-400 hover:text-blue-600 transition-colors">

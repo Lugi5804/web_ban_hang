@@ -6,8 +6,14 @@ import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import '@/lib/i18n';
 import I18nProvider from '@/components/I18nProvider';
+import AIChat from '@/components/AIChat'; // Added import for AIChat
+import { AnimatePresence } from 'framer-motion'; // Added import for AnimatePresence
 
-export default function ClientLayout({ children }: { children: React.ReactNode }) {
+export default function ClientLayout({
+    children,
+}: Readonly<{
+    children: React.ReactNode;
+}>) {
     const pathname = usePathname();
     const isAdmin = pathname?.startsWith('/admin');
 
@@ -22,6 +28,7 @@ export default function ClientLayout({ children }: { children: React.ReactNode }
                 {children}
             </main>
             <Footer />
+            <AIChat />
         </I18nProvider>
     );
 }

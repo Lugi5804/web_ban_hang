@@ -4,6 +4,8 @@ from typing import List, Optional
 import uvicorn
 import sys
 import os
+import google.generativeai as genai
+from pydantic import BaseModel
 
 # Fix import paths for Vercel vs Local
 try:
@@ -281,3 +283,63 @@ def get_suppliers(session: Session = Depends(get_session)):
 @app.get("/api/health")
 def health_check():
     return {"status": "ok"}
+
+# --- Search ---
+@app.get("/api/search")
+def search(q: str, session: Session = Depends(get_session)):
+    if not q:
+        return {"products": [], "news": []}
+    
+    products = session.exec(select(Product).where(Product.name.contains(q))).all()
+    news = session.exec(select(News).where(News.title.contains(q))).all()
+    
+    return {
+        "products": products[:5], # Limit to 5
+        "news": news[:3]          # Limit to 3
+    }
+
+# --- AI Chat ---
+class ChatMessage(BaseModel):
+    message: str
+    history: List[dict] = [] # [{"role": "user", "parts": ["..."]}, ...]
+
+@app.post("/api/chat")
+def chat(body: ChatMessage, session: Session = Depends(get_session)):
+    api_key = os.environ.get("GEMINI_API_KEY")
+    if not api_key:
+        return {"reply": "Xin lỗi, tôi chưa được cấu hình khóa API (GEMINI_API_KEY missing)."}
+    
+    try:
+        genai.configure(api_key=api_key)
+        
+        # Build context from database
+        products = session.exec(select(Product).limit(10)).all()
+        categories = session.exec(select(Category)).all()
+        
+        context_str = "Bạn là trợ lý ảo của Luongxeom Shop. Chúng tôi bán thiết bị điện.\n"
+        context_str += "Danh mục: " + ", ".join([c.name for c in categories]) + "\n"
+        context_str += "Một số sản phẩm nổi bật:\n"
+        for p in products:
+            context_str += f"- {p.name} ({p.price}đ)\n"
+            
+        model = genai.GenerativeModel('gemini-pro')
+        
+        # Construct chat session
+        chat_session = model.start_chat(history=body.history if body.history else [])
+        
+        # Send message with system instruction prepended (trick for basic context)
+        # Note: Gemini Pro doesn't strictly support system messages in 'history' param easily for REST, 
+        # so we prepend context to the immediate prompt or rely on system instruction if using 1.5.
+        # For simplicity here, we prepend context to the user message if it's the first message, 
+        # or just hope the model infers from the query. 
+        # Better approach: System Prompt.
+        
+        full_prompt = f"System instruction: {context_str}\n\nUser: {body.message}"
+        
+        response = chat_session.send_message(full_prompt)
+        return {"reply": response.text}
+        
+    except Exception as e:
+        print(f"AI Error: {e}")
+        return {"reply": "Xin lỗi, tôi đang gặp sự cố kết nối. Vui lòng thử lại sau."}
+
