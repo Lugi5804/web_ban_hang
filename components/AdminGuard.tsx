@@ -14,6 +14,8 @@ export default function AdminGuard({ children }: { children: React.ReactNode }) 
 
     useEffect(() => {
         const checkUser = async () => {
+            const { data: { user } } = await supabase.auth.getUser();
+
             if (!user) {
                 router.push('/auth/login?redirect=/admin');
                 return;
