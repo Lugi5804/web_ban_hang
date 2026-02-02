@@ -33,3 +33,17 @@ export const addToCart = (product: any, quantity: number = 1) => {
     // Dispatch a custom event to notify other components
     window.dispatchEvent(new Event('cart-updated'));
 };
+
+export const clearCart = () => {
+    if (typeof window === 'undefined') return;
+    localStorage.removeItem('ls_cart');
+    window.dispatchEvent(new Event('cart-updated'));
+};
+
+export const removeFromCart = (productId: number) => {
+    if (typeof window === 'undefined') return;
+    const cart = getCart();
+    const newCart = cart.filter(item => item.id !== productId);
+    localStorage.setItem('ls_cart', JSON.stringify(newCart));
+    window.dispatchEvent(new Event('cart-updated'));
+};

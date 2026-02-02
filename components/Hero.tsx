@@ -4,8 +4,11 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
 import Link from 'next/link';
+import { useTranslation } from 'react-i18next';
 
 export default function Hero() {
+    const { t } = useTranslation();
+
     return (
         <section className="relative h-[80vh] flex items-center overflow-hidden bg-transparent">
             {/* Background Decor */}
@@ -30,12 +33,10 @@ export default function Hero() {
                             New Arrival 2026
                         </span>
                         <h1 className="text-6xl md:text-8xl font-black mb-6 leading-tight tracking-tighter">
-                            Nâng Tầm Không Gian <br />
-                            <span className="text-blue-600">Với Thiết Bị Điện</span> Thông Minh
+                            {t('hero_title')}
                         </h1>
                         <p className="text-xl text-zinc-600 mb-10 max-w-xl leading-relaxed">
-                            Khám phá bộ sưu tập thiết bị điện hiện đại, tinh tế và bền bỉ từ Luongxeom Shop.
-                            Giải pháp tối ưu cho ngôi nhà thông minh của bạn.
+                            {t('hero_subtitle')}
                         </p>
 
                         <div className="flex flex-wrap gap-4">
@@ -45,7 +46,7 @@ export default function Hero() {
                                     whileTap={{ scale: 0.95 }}
                                     className="px-8 py-4 bg-blue-600 text-white font-bold rounded-xl flex items-center gap-2 shadow-xl shadow-blue-100 group"
                                 >
-                                    Mua sắm ngay
+                                    {t('hero_btn')}
                                     <ArrowRight size={20} className="group-hover:translate-x-1 transition-transform" />
                                 </motion.button>
                             </Link>
@@ -55,7 +56,7 @@ export default function Hero() {
                                     whileTap={{ scale: 0.95 }}
                                     className="px-8 py-4 bg-white border border-zinc-200 font-bold rounded-xl hover:bg-zinc-50 transition-colors"
                                 >
-                                    Xem tin tức
+                                    {t('nav_news')}
                                 </motion.button>
                             </Link>
                         </div>

@@ -27,6 +27,9 @@ export default function AdminGuard({ children }: { children: React.ReactNode }) 
             const allowedEmailsStr = process.env.NEXT_PUBLIC_ADMIN_EMAILS || 'admin@admin.com';
             const allowedEmails = allowedEmailsStr.split(',').map(e => e.trim().toLowerCase());
 
+            console.log('Current User Email:', user.email);
+            console.log('Allowed Admin Emails:', allowedEmails);
+
             if (allowedEmails.includes(user.email?.toLowerCase() || '')) {
                 setStatus('authorized');
             } else {
@@ -63,7 +66,7 @@ export default function AdminGuard({ children }: { children: React.ReactNode }) 
                     </div>
                     <h2 className="text-2xl font-black mb-4">Truy cập bị từ chối</h2>
                     <p className="text-zinc-500 mb-8 text-sm">
-                        Tài khoản ({supabase.auth.getUser().then(({ data }) => data.user?.email)}) không có quyền quản trị.
+                        Tài khoản ({userEmail}) không có quyền quản trị.
                     </p>
                     <button
                         onClick={() => router.push('/')}

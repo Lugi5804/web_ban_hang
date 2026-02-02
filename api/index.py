@@ -290,13 +290,65 @@ def search(q: str, session: Session = Depends(get_session)):
     if not q:
         return {"products": [], "news": []}
     
-    products = session.exec(select(Product).where(Product.name.contains(q))).all()
-    news = session.exec(select(News).where(News.title.contains(q))).all()
+    # Use ilike for case-insensitive search in Postgres
+    products = session.exec(select(Product).where(Product.name.ilike(f"%{q}%"))).all()
+    news = session.exec(select(News).where(News.title.ilike(f"%{q}%"))).all()
     
     return {
         "products": products[:5], # Limit to 5
         "news": news[:3]          # Limit to 3
     }
+
+# --- Orders ---
+class OrderItemCreate(BaseModel):
+    product_id: int
+    quantity: int
+    price: float
+
+class OrderCreate(BaseModel):
+    user_email: str
+    total_amount: float
+    address: str
+    phone: str
+    items: List[OrderItemCreate]
+
+@app.post("/api/orders")
+def create_order(order_data: OrderCreate, session: Session = Depends(get_session)):
+    # 1. Create Order
+    new_order = Order(
+        user_email=order_data.user_email,
+        total_amount=order_data.total_amount,
+        address=order_data.address,
+        phone=order_data.phone,
+        status="pending"
+    )
+    # Check if user exists in database to link user_id
+    user = session.exec(select(User).where(User.email == order_data.user_email)).first()
+    if user:
+        new_order.user_id = user.id
+        
+    session.add(new_order)
+    session.commit()
+    session.refresh(new_order)
+    
+    # 2. Create Order Items
+    for item in order_data.items:
+        order_item = OrderItem(
+            order_id=new_order.id,
+            product_id=item.product_id,
+            quantity=item.quantity,
+            price=item.price
+        )
+        session.add(order_item)
+        
+    session.commit()
+    
+    return {"message": "Order created successfully", "order_id": new_order.id}
+
+@app.get("/api/orders")
+def get_orders(email: str, session: Session = Depends(get_session)):
+    statement = select(Order).where(Order.user_email == email).order_by(Order.created_at.desc())
+    return session.exec(statement).all()
 
 # --- AI Chat ---
 class ChatMessage(BaseModel):

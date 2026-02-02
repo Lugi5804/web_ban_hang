@@ -5,8 +5,9 @@ import Hero from '@/components/Hero';
 import SupplierMarquee from '@/components/SupplierMarquee';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
-import { ShoppingBag, Zap, ShieldCheck, Truck } from 'lucide-react';
+import { Zap, ShieldCheck, Truck, ShoppingBag } from 'lucide-react';
 import { addToCart } from '@/lib/cart';
+import { useTranslation } from 'react-i18next';
 
 interface Product {
     id: number;
@@ -18,15 +19,16 @@ interface Product {
     is_featured?: boolean;
 }
 
-const features = [
-    { icon: Zap, title: "Nhanh chóng", desc: "Giao hàng thần tốc trong 2h" },
-    { icon: ShieldCheck, title: "Chính hãng", desc: "Cam kết 100% hàng thật" },
-    { icon: Truck, title: "Miễn phí", desc: "Cho đơn hàng trên 2 triệu" },
-    { icon: ShoppingBag, title: "Đa dạng", desc: "Hơn 1000+ sản phẩm" },
-];
-
 export default function Home() {
+    const { t } = useTranslation();
     const [featuredProducts, setFeaturedProducts] = React.useState<Product[]>([]);
+
+    const features = [
+        { icon: Zap, title: t('feat_fast'), desc: t('feat_fast_desc') },
+        { icon: ShieldCheck, title: t('feat_genuine'), desc: t('feat_genuine_desc') },
+        { icon: Truck, title: t('feat_free'), desc: t('feat_free_desc') },
+        { icon: ShoppingBag, title: t('feat_diverse'), desc: t('feat_diverse_desc') },
+    ];
 
     React.useEffect(() => {
         fetch('/api/products')
@@ -70,10 +72,10 @@ export default function Home() {
             <section className="container mx-auto px-4">
                 <div className="flex justify-between items-end mb-12">
                     <div>
-                        <h2 className="text-4xl font-black mb-4 tracking-tight">Sản Phẩm Nổi Bật</h2>
-                        <p className="text-zinc-500">Những thiết bị được ưa chuộng nhất tháng này</p>
+                        <h2 className="text-4xl font-black mb-4 tracking-tight">{t('featured_products')}</h2>
+                        <p className="text-zinc-500">{t('featured_products_desc')}</p>
                     </div>
-                    <a href="/products" className="text-blue-600 font-bold hover:underline">Xem tất cả</a>
+                    <a href="/products" className="text-blue-600 font-bold hover:underline">{t('view_all')}</a>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-8">
@@ -97,12 +99,12 @@ export default function Home() {
                                         }}
                                         className="px-6 py-2 bg-blue-600 text-white rounded-full font-bold text-sm shadow-xl transform translate-y-4 group-hover:translate-y-0 transition-transform"
                                     >
-                                        Thêm vào giỏ
+                                        {t('add_to_cart')}
                                     </button>
                                 </div>
                             </Link>
                             <div className="p-6">
-                                <span className="text-[10px] font-bold uppercase text-blue-600 mb-2 block">Sản phẩm nổi bật</span>
+                                <span className="text-[10px] font-bold uppercase text-blue-600 mb-2 block">{t('featured_products')}</span>
                                 <Link href={`/products/${p.id}`}>
                                     <h3 className="font-bold text-lg mb-2 line-clamp-1 hover:text-blue-600 transition-colors">{p.name}</h3>
                                 </Link>

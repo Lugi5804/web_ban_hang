@@ -232,7 +232,7 @@ export default function Header() {
                         <div className="hidden md:flex items-center relative group" ref={searchRef}>
                             <input
                                 type="text"
-                                placeholder="Tìm kiếm..."
+                                placeholder={t('search_placeholder')}
                                 className="pl-10 pr-4 py-2 rounded-full bg-zinc-100 dark:bg-zinc-800 border-none text-sm focus:ring-2 focus:ring-blue-500 transition-all w-48 focus:w-80"
                                 value={searchQuery}
                                 onChange={(e) => setSearchQuery(e.target.value)}
@@ -250,12 +250,12 @@ export default function Header() {
                                         className="absolute top-full left-0 right-0 mt-3 bg-white dark:bg-zinc-900 rounded-2xl shadow-2xl border border-zinc-100 dark:border-zinc-800 overflow-hidden z-[60]"
                                     >
                                         {isSearching ? (
-                                            <div className="p-4 text-center text-zinc-400 text-sm">Đang tìm...</div>
+                                            <div className="p-4 text-center text-zinc-400 text-sm">{t('search_searching')}</div>
                                         ) : (
                                             <>
                                                 {searchResults.products.length > 0 && (
                                                     <div className="p-2">
-                                                        <div className="px-3 py-1 text-[10px] font-black uppercase text-zinc-400 tracking-wider">Sản phẩm</div>
+                                                        <div className="px-3 py-1 text-[10px] font-black uppercase text-zinc-400 tracking-wider font-bold">{t('nav_products')}</div>
                                                         {searchResults.products.map((p: ProductResult) => (
                                                             <Link
                                                                 key={p.id}
@@ -275,7 +275,7 @@ export default function Header() {
 
                                                 {searchResults.news.length > 0 && (
                                                     <div className="p-2 border-t border-zinc-100 dark:border-zinc-800">
-                                                        <div className="px-3 py-1 text-[10px] font-black uppercase text-zinc-400 tracking-wider">Tin tức</div>
+                                                        <div className="px-3 py-1 text-[10px] font-black uppercase text-zinc-400 tracking-wider font-bold">{t('nav_news')}</div>
                                                         {searchResults.news.map((n: NewsResult) => (
                                                             <Link
                                                                 key={n.id}
@@ -290,7 +290,7 @@ export default function Header() {
                                                 )}
 
                                                 {searchResults.products.length === 0 && searchResults.news.length === 0 && searchQuery.length > 2 && (
-                                                    <div className="p-4 text-center text-zinc-400 text-sm">Không tìm thấy kết quả</div>
+                                                    <div className="p-4 text-center text-zinc-400 text-sm">{t('search_no_results')}</div>
                                                 )}
                                             </>
                                         )}
@@ -327,11 +327,18 @@ export default function Header() {
                                             <div className="px-4 py-3 border-b border-zinc-100 dark:border-zinc-800">
                                                 <p className="text-sm font-bold truncate">{user.email}</p>
                                             </div>
+                                            <Link
+                                                href="/profile"
+                                                onClick={() => setIsUserMenuOpen(false)}
+                                                className="w-full text-left px-4 py-3 text-sm hover:bg-zinc-50 dark:hover:bg-zinc-800/50 flex items-center gap-2"
+                                            >
+                                                <User size={16} /> {t('my_profile')}
+                                            </Link>
                                             <button
                                                 onClick={handleSignOut}
                                                 className="w-full text-left px-4 py-3 text-sm text-red-500 hover:bg-zinc-50 dark:hover:bg-zinc-800/50 flex items-center gap-2"
                                             >
-                                                <LogOut size={16} /> Đăng xuất
+                                                <LogOut size={16} /> {t('logout')}
                                             </button>
                                         </motion.div>
                                     )}

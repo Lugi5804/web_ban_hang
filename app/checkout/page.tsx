@@ -1,16 +1,85 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { CheckCircle2, QrCode, Building2, CreditCard, ChevronRight } from 'lucide-react';
+import { CheckCircle2, QrCode, Building2, CreditCard, ChevronRight, Loader2 } from 'lucide-react';
 import Link from 'next/link';
+import supabase from '@/lib/supabase/client';
+import { getCart, clearCart } from '@/lib/cart';
 
 export default function Checkout() {
     const [step, setStep] = useState(1);
-    const totalAmount = 1090000; // Mock total
+    const [loading, setLoading] = useState(false);
+    const [user, setUser] = useState<any>(null);
+    const [cartItems, setCartItems] = useState<any[]>([]);
+    const [formData, setFormData] = useState({
+        fullName: '',
+        email: '',
+        phone: '',
+        address: ''
+    });
 
-    // VietQR generation simulation (Mock URL)
+    useEffect(() => {
+        const fetchUser = async () => {
+            const { data: { user } } = await supabase.auth.getUser();
+            if (user) {
+                setUser(user);
+                setFormData(prev => ({
+                    ...prev,
+                    email: user.email || '',
+                    fullName: user.user_metadata?.full_name || ''
+                }));
+            }
+        };
+        fetchUser();
+        setCartItems(getCart());
+    }, []);
+
+    const totalAmount = cartItems.reduce((sum, item) => sum + (item.price * item.quantity), 0);
     const qrUrl = `https://img.vietqr.io/image/vcb-0001000xxxx-compact.png?amount=${totalAmount}&addInfo=Payment%20LS${Date.now()}`;
+
+    const handleNextStep = () => {
+        if (step === 1 && (!formData.fullName || !formData.phone || !formData.address)) {
+            alert("Vui lòng điền đầy đủ thông tin giao hàng");
+            return;
+        }
+        setStep(step + 1);
+    };
+
+    const handleCompleteOrder = async () => {
+        setLoading(true);
+        try {
+            const orderData = {
+                user_email: formData.email,
+                total_amount: totalAmount,
+                address: formData.address,
+                phone: formData.phone,
+                items: cartItems.map(item => ({
+                    product_id: item.id,
+                    quantity: item.quantity,
+                    price: item.price
+                }))
+            };
+
+            const res = await fetch('/api/orders', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(orderData)
+            });
+
+            if (res.ok) {
+                clearCart();
+                setStep(3);
+            } else {
+                alert("Có lỗi xảy ra khi tạo đơn hàng. Vui lòng thử lại.");
+            }
+        } catch (err) {
+            console.error("Order error:", err);
+            alert("Không thể kết nối với máy chủ.");
+        } finally {
+            setLoading(false);
+        }
+    };
 
     return (
         <div className="container mx-auto px-4 py-8 max-w-4xl">
@@ -34,13 +103,37 @@ export default function Checkout() {
                     >
                         <h3 className="text-2xl font-bold">Địa chỉ giao hàng</h3>
                         <div className="space-y-4">
-                            <input type="text" placeholder="Họ và tên" className="w-full px-6 py-4 rounded-2xl bg-zinc-50 border-none focus:ring-2 focus:ring-blue-600" />
-                            <input type="email" placeholder="Email" className="w-full px-6 py-4 rounded-2xl bg-zinc-50 border-none focus:ring-2 focus:ring-blue-600" />
-                            <input type="tel" placeholder="Số điện thoại" className="w-full px-6 py-4 rounded-2xl bg-zinc-50 border-none focus:ring-2 focus:ring-blue-600" />
-                            <textarea placeholder="Địa chỉ chi tiết" className="w-full px-6 py-4 rounded-2xl bg-zinc-50 border-none focus:ring-2 focus:ring-blue-600 h-32" />
+                            <input
+                                type="text"
+                                placeholder="Họ và tên"
+                                className="w-full px-6 py-4 rounded-2xl bg-zinc-50 border-none focus:ring-2 focus:ring-blue-600"
+                                value={formData.fullName}
+                                onChange={e => setFormData({ ...formData, fullName: e.target.value })}
+                            />
+                            <input
+                                type="email"
+                                placeholder="Email"
+                                className="w-full px-6 py-4 rounded-2xl bg-zinc-50 border-none focus:ring-2 focus:ring-blue-600"
+                                value={formData.email}
+                                onChange={e => setFormData({ ...formData, email: e.target.value })}
+                                disabled={!!user}
+                            />
+                            <input
+                                type="tel"
+                                placeholder="Số điện thoại"
+                                className="w-full px-6 py-4 rounded-2xl bg-zinc-50 border-none focus:ring-2 focus:ring-blue-600"
+                                value={formData.phone}
+                                onChange={e => setFormData({ ...formData, phone: e.target.value })}
+                            />
+                            <textarea
+                                placeholder="Địa chỉ chi tiết"
+                                className="w-full px-6 py-4 rounded-2xl bg-zinc-50 border-none focus:ring-2 focus:ring-blue-600 h-32"
+                                value={formData.address}
+                                onChange={e => setFormData({ ...formData, address: e.target.value })}
+                            />
                         </div>
                         <button
-                            onClick={() => setStep(2)}
+                            onClick={handleNextStep}
                             className="w-full py-5 bg-blue-600 text-white rounded-2xl font-black shadow-xl shadow-blue-200"
                         >
                             Tiếp tục đến thanh toán
@@ -63,13 +156,6 @@ export default function Checkout() {
                                     <p className="text-xs text-zinc-500">Quét mã QR để thanh toán nhanh chóng qua App Ngân hàng</p>
                                 </div>
                             </div>
-                            <div className="p-6 border border-zinc-200 rounded-3xl flex items-center gap-4 opacity-50 cursor-not-allowed">
-                                <Building2 className="text-zinc-400" size={32} />
-                                <div>
-                                    <h4 className="font-bold">Thanh toán tại quầy</h4>
-                                    <p className="text-xs text-zinc-500">Sắp ra mắt</p>
-                                </div>
-                            </div>
                         </div>
 
                         <div className="bg-white p-8 rounded-[2.5rem] shadow-2xl text-center border">
@@ -81,9 +167,11 @@ export default function Checkout() {
                         </div>
 
                         <button
-                            onClick={() => setStep(3)}
-                            className="w-full py-5 bg-blue-600 text-white rounded-2xl font-black shadow-xl shadow-blue-100 hover:bg-blue-700 transition-all active:scale-[0.98]"
+                            onClick={handleCompleteOrder}
+                            disabled={loading}
+                            className="w-full py-5 bg-blue-600 text-white rounded-2xl font-black shadow-xl shadow-blue-100 hover:bg-blue-700 transition-all active:scale-[0.98] flex items-center justify-center gap-2"
                         >
+                            {loading && <Loader2 className="animate-spin" size={20} />}
                             Tôi đã hoàn tất chuyển khoản
                         </button>
                     </motion.div>
@@ -103,9 +191,9 @@ export default function Checkout() {
                             Cảm ơn bạn đã mua sắm tại Luongxeom Shop. Đơn hàng của bạn đang được xử lý và sẽ được giao đến sớm nhất.
                         </p>
                         <div className="pt-8">
-                            <Link href="/">
+                            <Link href="/profile">
                                 <button className="px-12 py-4 bg-blue-600 text-white rounded-2xl font-black shadow-xl shadow-blue-200">
-                                    Về trang chủ
+                                    Xem lịch sử đơn hàng
                                 </button>
                             </Link>
                         </div>
@@ -118,9 +206,16 @@ export default function Checkout() {
                         <h3 className="text-xl font-bold mb-6">Tóm tắt đơn hàng</h3>
                         <div className="space-y-4 mb-8">
                             <div className="flex justify-between items-center">
-                                <span className="text-sm text-zinc-500">2 sản phẩm trong giỏ</span>
+                                <span className="text-sm text-zinc-500">{cartItems.length} sản phẩm trong giỏ</span>
                                 <Link href="/cart" className="text-sm text-blue-600 font-bold">Sửa</Link>
                             </div>
+                            <hr />
+                            {cartItems.map(item => (
+                                <div key={item.id} className="flex justify-between text-sm">
+                                    <span className="text-zinc-600 truncate max-w-[150px]">{item.name} x {item.quantity}</span>
+                                    <span className="font-bold">{(item.price * item.quantity).toLocaleString()}đ</span>
+                                </div>
+                            ))}
                             <hr />
                             <div className="flex justify-between font-black text-xl">
                                 <span>Tổng tiền</span>

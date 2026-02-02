@@ -23,22 +23,30 @@ export default function Register() {
         setMessage(null);
 
         try {
+            console.log('Attempting registration for:', email);
             const { data, error: signUpError } = await supabase.auth.signUp({
                 email,
                 password,
             });
 
             if (signUpError) {
+                console.error('Registration Error:', signUpError);
                 setError(signUpError.message);
             } else if (data.user && data.user.identities?.length === 0) {
+                console.warn('User already exists in Supabase Auth');
                 setError('Email này đã được đăng ký.');
             } else {
-                setMessage('Đăng ký thành công! Bạn có thể đăng nhập ngay bây giờ.');
+                console.log('Registration Success:', data);
+                setMessage('Đăng ký thành công! Đang chuyển hướng đến trang đăng nhập...');
                 // Clear inputs
                 setEmail('');
                 setPassword('');
+                setTimeout(() => {
+                    router.push('/auth/login');
+                }, 2000);
             }
         } catch (err: any) {
+            console.error('Unexpected Registration Error:', err);
             setError('Đã xảy ra lỗi. Vui lòng thử lại.');
         } finally {
             setLoading(false);
