@@ -1,5 +1,3 @@
-'use client';
-
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -7,6 +5,7 @@ import { Search, Filter, SlidersHorizontal, ChevronDown } from 'lucide-react';
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 import { addToCart } from '@/lib/cart';
+import { useTranslation } from 'react-i18next';
 
 function cn(...inputs: ClassValue[]) {
     return twMerge(clsx(inputs));
@@ -19,7 +18,6 @@ interface Product {
     description: string;
     image_url: string;
     category_id?: number;
-    // adding missing properties that might be needed
 }
 
 interface Category {
@@ -29,6 +27,7 @@ interface Category {
 }
 
 export default function Shop() {
+    const { t } = useTranslation();
     const [activeCategoryId, setActiveCategoryId] = useState<number | "all">("all");
     const [searchQuery, setSearchQuery] = useState("");
     const [sortBy, setSortBy] = useState("Mới nhất");
@@ -64,8 +63,8 @@ export default function Shop() {
         <div className="container mx-auto px-4 py-8">
             {/* Page Header */}
             <div className="mb-12">
-                <h1 className="text-4xl font-black mb-4">Cửa Hàng</h1>
-                <p className="text-zinc-500">Khám phá hàng nghìn thiết bị điện chính hãng tại Luongxeom Shop</p>
+                <h1 className="text-4xl font-black mb-4">{t('shop_title')}</h1>
+                <p className="text-zinc-500">{t('shop_subtitle')}</p>
             </div>
 
             <div className="flex flex-col lg:flex-row gap-12">
@@ -73,7 +72,7 @@ export default function Shop() {
                 <aside className="w-full lg:w-64 space-y-8">
                     <div>
                         <h3 className="font-bold text-lg mb-4 flex items-center gap-2">
-                            <Filter size={18} /> Danh mục
+                            <Filter size={18} /> {t('categories')}
                         </h3>
                         <div className="space-y-2">
                             <button
@@ -85,7 +84,7 @@ export default function Shop() {
                                         : "hover:bg-zinc-100 text-zinc-600"
                                 )}
                             >
-                                Tất cả
+                                {t('all')}
                             </button>
                             {categories.map(cat => (
                                 <button
@@ -103,12 +102,6 @@ export default function Shop() {
                             ))}
                         </div>
                     </div>
-
-                    <div className="p-6 bg-gradient-to-br from-blue-600 to-indigo-700 rounded-3xl text-white">
-                        <h4 className="font-bold mb-2">Ưu đãi hôm nay</h4>
-                        <p className="text-xs text-blue-100 mb-4">Giảm giá lên đến 30% cho các thiết bị đèn chiếu sáng.</p>
-                        <button className="w-full py-2 bg-white text-blue-600 rounded-full text-xs font-black">Nhận ngay</button>
-                    </div>
                 </aside>
 
                 {/* Main Content */}
@@ -119,7 +112,7 @@ export default function Shop() {
                             <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-400" size={18} />
                             <input
                                 type="text"
-                                placeholder="Tìm sản phẩm..."
+                                placeholder={t('search_placeholder')}
                                 className="w-full pl-12 pr-4 py-3 bg-zinc-100 border-none rounded-2xl focus:ring-2 focus:ring-blue-600"
                                 value={searchQuery}
                                 onChange={(e) => setSearchQuery(e.target.value)}
@@ -127,7 +120,7 @@ export default function Shop() {
                         </div>
 
                         <div className="flex items-center gap-4 w-full md:w-auto">
-                            <span className="text-sm text-zinc-500 whitespace-nowrap">Sắp xếp:</span>
+                            <span className="text-sm text-zinc-500 whitespace-nowrap">{t('sort_by')}:</span>
                             <div className="relative">
                                 <button className="flex items-center gap-2 px-6 py-3 bg-white border border-zinc-200 rounded-2xl text-sm font-bold">
                                     {sortBy} <ChevronDown size={16} />
@@ -161,7 +154,7 @@ export default function Shop() {
                                     <div className="p-6">
                                         <Link href={`/products/${p.id}`}>
                                             <h3 className="font-bold text-lg mb-2 line-clamp-1 group-hover:text-blue-600 transition-colors">
-                                                [DB] {p.name}
+                                                {p.name}
                                             </h3>
                                         </Link>
                                         <div className="flex justify-between items-center">
@@ -181,7 +174,7 @@ export default function Shop() {
 
                     {filteredProducts.length === 0 && (
                         <div className="text-center py-20">
-                            <p className="text-zinc-500">Không tìm thấy sản phẩm phù hợp.</p>
+                            <p className="text-zinc-500">{t('no_products')}</p>
                         </div>
                     )}
                 </div>

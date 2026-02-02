@@ -165,7 +165,7 @@ export default function Header() {
                                         onClick={() => setIsLangOpen(!isLangOpen)}
                                         className="flex items-center gap-1 hover:text-zinc-300 transition-colors uppercase font-bold"
                                     >
-                                        <Globe size={12} /> {(i18n.language || 'vi').toUpperCase()} <ChevronDown size={10} />
+                                        <Globe size={12} /> {(i18n.language?.split('-')[0] || 'vi').toUpperCase()} <ChevronDown size={10} />
                                     </button>
                                     <AnimatePresence>
                                         {isLangOpen && (
@@ -385,12 +385,12 @@ export default function Header() {
                                 <>
                                     <div className="text-sm font-bold text-zinc-500">{user.email}</div>
                                     <button onClick={handleSignOut} className="text-xl font-medium text-red-500 text-left">
-                                        Đăng xuất
+                                        {t('logout')}
                                     </button>
                                 </>
                             ) : (
                                 <Link href="/auth/login" className="text-xl font-medium" onClick={() => setIsMobileMenuOpen(false)}>
-                                    Đăng nhập
+                                    {t('login_now')}
                                 </Link>
                             )}
 
@@ -399,7 +399,8 @@ export default function Header() {
                                     <button
                                         key={lang.code}
                                         className={cn(
-                                            i18n.language === lang.code ? "bg-blue-600 text-white border-blue-600" : "bg-white text-zinc-600 border-zinc-200"
+                                            "px-4 py-2 rounded-xl text-sm font-bold border-2 transition-all",
+                                            i18n.language?.startsWith(lang.code) ? "bg-blue-600 text-white border-blue-600 shadow-lg shadow-blue-200" : "bg-white text-zinc-600 border-zinc-100"
                                         )}
                                         onClick={() => {
                                             changeLanguage(lang.code);

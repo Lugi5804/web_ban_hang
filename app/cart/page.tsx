@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Trash2, Plus, Minus, CreditCard, ArrowRight, ShoppingBag } from 'lucide-react';
 import Link from 'next/link';
+import { useTranslation } from 'react-i18next';
 
 interface CartItem {
     id: number;
@@ -14,6 +15,7 @@ interface CartItem {
 }
 
 export default function Cart() {
+    const { t } = useTranslation();
     const [cart, setCart] = useState<CartItem[]>([]);
     const [isLoaded, setIsLoaded] = useState(false);
 
@@ -51,11 +53,11 @@ export default function Cart() {
                 <div className="w-24 h-24 bg-zinc-100 rounded-full flex items-center justify-center mx-auto mb-6">
                     <ShoppingBag size={40} className="text-zinc-400" />
                 </div>
-                <h2 className="text-3xl font-black mb-4">Giỏ hàng của bạn đang trống</h2>
-                <p className="text-zinc-500 mb-8">Hãy khám phá các sản phẩm tuyệt vời của chúng tôi.</p>
+                <h2 className="text-3xl font-black mb-4">{t('cart_empty')}</h2>
+                <p className="text-zinc-500 mb-8">{t('cart_empty_desc')}</p>
                 <Link href="/products">
                     <button className="px-8 py-3 bg-blue-600 text-white font-bold rounded-2xl">
-                        Quay lại cửa hàng
+                        {t('back_to_shop')}
                     </button>
                 </Link>
             </div>
@@ -64,7 +66,7 @@ export default function Cart() {
 
     return (
         <div className="container mx-auto px-4 py-8">
-            <h1 className="text-4xl font-black mb-12">Giỏ Hàng</h1>
+            <h1 className="text-4xl font-black mb-12">{t('cart_title')}</h1>
 
             <div className="flex flex-col lg:flex-row gap-12">
                 {/* Cart Items */}
@@ -113,27 +115,27 @@ export default function Cart() {
                 {/* Summary */}
                 <aside className="w-full lg:w-96">
                     <div className="p-8 bg-white/60 backdrop-blur-xl border border-white rounded-[2.5rem] shadow-xl space-y-6 sticky top-32">
-                        <h2 className="text-2xl font-black mb-8">Tổng đơn hàng</h2>
+                        <h2 className="text-2xl font-black mb-8">{t('cart_total_order')}</h2>
 
                         <div className="space-y-4">
                             <div className="flex justify-between text-zinc-600">
-                                <span>Tạm tính</span>
+                                <span>{t('cart_subtotal')}</span>
                                 <span className="font-bold">{subtotal.toLocaleString()}đ</span>
                             </div>
                             <div className="flex justify-between text-zinc-600">
-                                <span>Phí vận chuyển</span>
-                                <span className="font-bold">{shipping === 0 ? "Miễn phí" : `${shipping.toLocaleString()}đ`}</span>
+                                <span>{t('cart_shipping_fee')}</span>
+                                <span className="font-bold">{shipping === 0 ? t('cart_free') : `${shipping.toLocaleString()}đ`}</span>
                             </div>
                             <hr className="border-zinc-200" />
                             <div className="flex justify-between text-xl font-black">
-                                <span>Tổng cộng</span>
+                                <span>{t('cart_total')}</span>
                                 <span className="text-blue-600">{total.toLocaleString()}đ</span>
                             </div>
                         </div>
 
                         <Link href="/checkout">
                             <button className="w-full py-5 bg-blue-600 text-white rounded-2xl font-black shadow-xl shadow-blue-100 flex items-center justify-center gap-2 mt-6 hover:bg-blue-700 transition-all">
-                                Tiến hành thanh toán <ArrowRight size={20} />
+                                {t('cart_checkout_btn')} <ArrowRight size={20} />
                             </button>
                         </Link>
                     </div>

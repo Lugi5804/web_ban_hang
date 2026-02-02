@@ -4,43 +4,46 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import Link from 'next/link';
 import { Calendar, User, ArrowRight } from 'lucide-react';
-
-const newsItems = [
-    {
-        id: 1,
-        title: "Cách lựa chọn ổ cắm thông minh cho ngôi nhà hiện đại",
-        excerpt: "Ổ cắm thông minh không chỉ giúp bạn tiết kiệm điện năng mà còn mang lại sự tiện nghi vượt trội...",
-        category: "Hướng dẫn",
-        author: "Admin",
-        date: "25/01/2026",
-        image: "https://images.unsplash.com/photo-1558346490-a72e53ae2d4f?q=80&w=800"
-    },
-    {
-        id: 2,
-        title: "Xu hướng sử dụng đèn LED âm trần năm 2026",
-        excerpt: "Năm nay, các dòng đèn LED âm trần với khả năng đổi màu và điều khiển qua app đang dẫn đầu xu thế...",
-        category: "Xu hướng",
-        author: "Luongxeom",
-        date: "20/01/2026",
-        image: "https://images.unsplash.com/photo-1565814636199-ae8133055c1c?q=80&w=800"
-    },
-    {
-        id: 3,
-        title: "Lưu ý an toàn khi lắp đặt hệ thống điện gia đình",
-        excerpt: "Việc lắp đặt hệ thống điện cần tuân thủ nghiêm ngặt các quy tắc an toàn để tránh rủi ro...",
-        category: "Kỹ thuật",
-        author: "Kỹ thuật viên",
-        date: "15/01/2026",
-        image: "https://images.unsplash.com/photo-1544724569-5f546fd6f2b5?q=80&w=800"
-    },
-];
+import { useTranslation } from 'react-i18next';
 
 export default function News() {
+    const { t } = useTranslation();
+
+    const newsItems = [
+        {
+            id: 1,
+            title: "Cách lựa chọn ổ cắm thông minh cho ngôi nhà hiện đại",
+            excerpt: "Ổ cắm thông minh không chỉ giúp bạn tiết kiệm điện năng mà còn mang lại sự tiện nghi vượt trội...",
+            category: t('news_cat_guide'),
+            author: "Admin",
+            date: "25/01/2026",
+            image: "https://images.unsplash.com/photo-1558346490-a72e53ae2d4f?q=80&w=800"
+        },
+        {
+            id: 2,
+            title: "Xu hướng sử dụng đèn LED âm trần năm 2026",
+            excerpt: "Năm nay, các dòng đèn LED âm trần với khả năng đổi màu và điều khiển qua app đang dẫn đầu xu thế...",
+            category: t('news_cat_trend'),
+            author: "Luongxeom",
+            date: "20/01/2026",
+            image: "https://images.unsplash.com/photo-1565814636199-ae8133055c1c?q=80&w=800"
+        },
+        {
+            id: 3,
+            title: "Lưu ý an toàn khi lắp đặt hệ thống điện gia đình",
+            excerpt: "Việc lắp đặt hệ thống điện cần tuân thủ nghiêm ngặt các quy tắc an toàn để tránh rủi ro...",
+            category: t('news_cat_tech'),
+            author: "Kỹ thuật viên",
+            date: "15/01/2026",
+            image: "https://images.unsplash.com/photo-1544724569-5f546fd6f2b5?q=80&w=800"
+        },
+    ];
+
     return (
         <div className="container mx-auto px-4 py-8">
             <div className="mb-12">
-                <h1 className="text-4xl font-black mb-4">Tin Tức & Blog</h1>
-                <p className="text-zinc-500">Cập nhật những thông tin mới nhất về công nghệ và thiết bị điện</p>
+                <h1 className="text-4xl font-black mb-4">{t('news_page_title')}</h1>
+                <p className="text-zinc-500">{t('news_page_subtitle')}</p>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-12">
@@ -80,7 +83,7 @@ export default function News() {
                                 {item.excerpt}
                             </p>
                             <Link href={`/news/${item.id}`} className="inline-flex items-center gap-2 text-sm font-black text-blue-600 hover:gap-4 transition-all uppercase tracking-widest">
-                                Đọc thêm <ArrowRight size={16} />
+                                {t('read_more')} <ArrowRight size={16} />
                             </Link>
                         </div>
                     </motion.article>

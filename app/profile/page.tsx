@@ -46,7 +46,7 @@ export default function ProfilePage() {
         return (
             <div className="container mx-auto px-4 py-20 text-center">
                 <div className="animate-spin w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full mx-auto mb-4"></div>
-                <p className="text-zinc-500">Đang tải thông tin...</p>
+                <p className="text-zinc-500">{t('loading', 'Đang tải...')}</p>
             </div>
         );
     }
@@ -54,9 +54,9 @@ export default function ProfilePage() {
     if (!user) {
         return (
             <div className="container mx-auto px-4 py-20 text-center">
-                <h2 className="text-2xl font-bold mb-4">Vui lòng đăng nhập</h2>
+                <h2 className="text-2xl font-bold mb-4">{t('please_login', 'Vui lòng đăng nhập')}</h2>
                 <Link href="/auth/login">
-                    <button className="px-8 py-3 bg-blue-600 text-white rounded-xl font-bold">Đăng nhập ngay</button>
+                    <button className="px-8 py-3 bg-blue-600 text-white rounded-xl font-bold">{t('login_now', 'Đăng nhập ngay')}</button>
                 </Link>
             </div>
         );
@@ -75,14 +75,14 @@ export default function ProfilePage() {
                         <div className="w-24 h-24 bg-blue-100 dark:bg-blue-900/30 rounded-3xl flex items-center justify-center mx-auto mb-6">
                             <User className="text-blue-600" size={48} />
                         </div>
-                        <h1 className="text-2xl font-black mb-2">{user.user_metadata?.full_name || 'Người dùng'}</h1>
+                        <h1 className="text-2xl font-black mb-2">{user.user_metadata?.full_name || t('user', 'Người dùng')}</h1>
                         <p className="text-zinc-500 text-sm mb-6 flex items-center justify-center gap-2">
                             <Mail size={14} /> {user.email}
                         </p>
                         <div className="pt-6 border-t border-zinc-100 dark:border-zinc-800 flex justify-center gap-8">
                             <div className="text-center">
                                 <p className="text-2xl font-black text-blue-600">{orders.length}</p>
-                                <p className="text-[10px] font-bold uppercase text-zinc-400">Đơn hàng</p>
+                                <p className="text-[10px] font-bold uppercase text-zinc-400">{t('orders', 'Đơn hàng')}</p>
                             </div>
                         </div>
                     </motion.div>
@@ -103,9 +103,9 @@ export default function ProfilePage() {
                                 <div className="w-16 h-16 bg-white dark:bg-zinc-800 rounded-2xl flex items-center justify-center mx-auto mb-4">
                                     <ShoppingBag className="text-zinc-300" size={32} />
                                 </div>
-                                <p className="text-zinc-500 mb-6 font-medium">Bạn chưa có đơn hàng nào.</p>
+                                <p className="text-zinc-500 mb-6 font-medium">{t('no_orders', 'Bạn chưa có đơn hàng nào.')}</p>
                                 <Link href="/products">
-                                    <button className="px-6 py-2 bg-blue-600 text-white rounded-full font-bold text-sm shadow-lg">Tiếp tục mua sắm</button>
+                                    <button className="px-6 py-2 bg-blue-600 text-white rounded-full font-bold text-sm shadow-lg">{t('continue_shopping', 'Tiếp tục mua sắm')}</button>
                                 </Link>
                             </div>
                         ) : (
@@ -121,7 +121,7 @@ export default function ProfilePage() {
                                                 <Package className="text-zinc-400" size={24} />
                                             </div>
                                             <div>
-                                                <p className="font-bold">Đơn hàng #{order.id}</p>
+                                                <p className="font-bold">{t('order', 'Đơn hàng')} #{order.id}</p>
                                                 <p className="text-xs text-zinc-500 flex items-center gap-1">
                                                     <Calendar size={12} /> {new Date(order.created_at).toLocaleDateString()}
                                                 </p>

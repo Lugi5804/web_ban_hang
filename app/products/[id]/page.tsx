@@ -79,12 +79,12 @@ export default function ProductDetail() {
         }
     };
 
-    if (loading) return <div className="min-h-screen pt-32 pb-20 flex justify-center items-center">Loading...</div>;
+    if (loading) return <div className="min-h-screen pt-32 pb-20 flex justify-center items-center">{t('loading', 'Loading...')}</div>;
     if (error || !product) return (
         <div className="min-h-screen pt-32 pb-20 container mx-auto px-4 text-center">
-            <h1 className="text-2xl font-bold text-red-500 mb-4">Oops! Product not found.</h1>
+            <h1 className="text-2xl font-bold text-red-500 mb-4">{t('product_not_found', 'Oops! Product not found.')}</h1>
             <Link href="/products" className="text-blue-600 hover:underline flex items-center justify-center gap-2">
-                <ArrowLeft size={16} /> Back to Shop
+                <ArrowLeft size={16} /> {t('back_to_shop', 'Back to Shop')}
             </Link>
         </div>
     );

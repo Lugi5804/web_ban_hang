@@ -3,6 +3,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Bot, Send, Minimize2 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 interface Message {
     role: 'user' | 'model';
@@ -10,9 +11,14 @@ interface Message {
 }
 
 export default function AIChat() {
+    const { t } = useTranslation();
     const [isOpen, setIsOpen] = useState(false);
+
+    // Use a constant or key for the welcome message to avoid mismatch
+    const welcomeText = t('chat_welcome');
+
     const [messages, setMessages] = useState<Message[]>([
-        { role: 'model', text: 'Xin chào! Tôi có thể giúp gì cho bạn hôm nay?' },
+        { role: 'model', text: welcomeText },
     ]);
     const [input, setInput] = useState('');
     const [loading, setLoading] = useState(false);
@@ -26,6 +32,13 @@ export default function AIChat() {
         scrollToBottom();
     }, [messages, isOpen]);
 
+    // Update welcome message if language changes
+    useEffect(() => {
+        setMessages(prev => prev.map((msg, idx) =>
+            (idx === 0 && msg.role === 'model') ? { ...msg, text: t('chat_welcome') } : msg
+        ));
+    }, [t]);
+
     const handleSend = async () => {
         if (!input.trim() || loading) return;
 
@@ -36,7 +49,7 @@ export default function AIChat() {
 
         try {
             const history = messages
-                .filter((msg) => msg.role !== 'model' || msg.text !== 'Xin chào! Tôi có thể giúp gì cho bạn hôm nay?')
+                .filter((msg, idx) => idx !== 0) // Skip welcome message
                 .map((msg) => ({
                     role: msg.role === 'user' ? 'user' : 'model',
                     parts: [msg.text],
@@ -49,10 +62,10 @@ export default function AIChat() {
             });
 
             const data = await res.json();
-            setMessages((prev) => [...prev, { role: 'model', text: data.reply || 'Xin lỗi, tôi không hiểu.' }]);
+            setMessages((prev) => [...prev, { role: 'model', text: data.reply || t('chat_error') }]);
         } catch (error) {
             console.error('Chat error:', error);
-            setMessages((prev) => [...prev, { role: 'model', text: 'Lỗi kết nối. Vui lòng thử lại.' }]);
+            setMessages((prev) => [...prev, { role: 'model', text: t('chat_connection_error') }]);
         } finally {
             setLoading(false);
         }
@@ -94,7 +107,7 @@ export default function AIChat() {
                                     <Bot size={20} />
                                 </div>
                                 <div>
-                                    <h3 className="font-bold text-sm">Trợ lý ảo AI</h3>
+                                    <h3 className="font-bold text-sm">{t('chat_title')}</h3>
                                     <p className="text-[10px] text-blue-100 flex items-center gap-1">
                                         <span className="w-1.5 h-1.5 bg-green-400 rounded-full animate-pulse" /> Online
                                     </p>
@@ -154,7 +167,7 @@ export default function AIChat() {
                             >
                                 <input
                                     type="text"
-                                    placeholder="Hỏi gì đó..."
+                                    placeholder={t('chat_placeholder')}
                                     className="w-full bg-zinc-100 dark:bg-zinc-800 border-none rounded-2xl pl-4 pr-12 py-3.5 focus:ring-2 focus:ring-blue-600 transition-all text-sm font-medium"
                                     value={input}
                                     onChange={(e) => setInput(e.target.value)}
