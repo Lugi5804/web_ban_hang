@@ -5,7 +5,7 @@ import { motion } from 'framer-motion';
 import Link from 'next/link';
 import { Mail, Lock, UserPlus, Loader2, User } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { createClient } from '@/lib/supabase/client';
+import supabase from '@/lib/supabase/client';
 
 export default function Register() {
     const [email, setEmail] = useState('');
@@ -14,7 +14,7 @@ export default function Register() {
     const [error, setError] = useState<string | null>(null);
     const [message, setMessage] = useState<string | null>(null);
     const router = useRouter();
-    const supabase = createClient();
+    // Use the imported singleton
 
     const handleRegister = async (e: React.FormEvent) => {
         e.preventDefault();

@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { createClient } from '@/lib/supabase/client';
+import supabase from '@/lib/supabase/client';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Lock, ShieldAlert, Loader2, LogOut } from 'lucide-react';
 
@@ -10,7 +10,7 @@ export default function AdminGuard({ children }: { children: React.ReactNode }) 
     const [status, setStatus] = useState<'loading' | 'unauthorized' | 'authorized'>('loading');
     const [userEmail, setUserEmail] = useState<string | null>(null);
     const router = useRouter();
-    const supabase = createClient();
+    // Use the imported singleton
 
     useEffect(() => {
         const checkUser = async () => {

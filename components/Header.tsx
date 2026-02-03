@@ -13,7 +13,7 @@ import { twMerge } from 'tailwind-merge';
 import { useTranslation } from 'react-i18next';
 import '@/lib/i18n';
 import { getCart } from '@/lib/cart';
-import { createClient } from '@/lib/supabase/client';
+import supabase from '@/lib/supabase/client';
 import { User as SupabaseUser } from '@supabase/supabase-js';
 
 function cn(...inputs: ClassValue[]) {
@@ -62,7 +62,7 @@ export default function Header() {
     const { t, i18n } = useTranslation();
     const pathname = usePathname();
     const router = useRouter();
-    const supabase = createClient();
+    // supabase is imported from '@/lib/supabase/client'
 
     useEffect(() => {
         const updateCart = () => {
@@ -90,7 +90,7 @@ export default function Header() {
         };
         getUser();
 
-        const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+        const { data: { subscription } } = supabase.auth.onAuthStateChange((_event: any, session: any) => {
             setUser(session?.user ?? null);
         });
 
@@ -126,7 +126,10 @@ export default function Header() {
     }, [searchQuery]);
 
     const changeLanguage = (lng: string) => {
-        i18n.changeLanguage(lng);
+        console.log('Changing language to:', lng);
+        i18n.changeLanguage(lng).then(() => {
+            console.log('Language changed to:', i18n.language);
+        });
         setIsLangOpen(false);
     };
 
@@ -160,34 +163,6 @@ export default function Header() {
                             </div>
                             <div className="flex items-center gap-4">
                                 <Link href="#" className="hover:text-blue-400 transition-colors"><Facebook size={14} /></Link>
-                                <div className="relative">
-                                    <button
-                                        onClick={() => setIsLangOpen(!isLangOpen)}
-                                        className="flex items-center gap-1 hover:text-zinc-300 transition-colors uppercase font-bold"
-                                    >
-                                        <Globe size={12} /> {(i18n.language?.split('-')[0] || 'vi').toUpperCase()} <ChevronDown size={10} />
-                                    </button>
-                                    <AnimatePresence>
-                                        {isLangOpen && (
-                                            <motion.div
-                                                initial={{ opacity: 0, y: 10 }}
-                                                animate={{ opacity: 1, y: 0 }}
-                                                exit={{ opacity: 0, y: 10 }}
-                                                className="absolute right-0 mt-2 w-32 bg-white text-zinc-900 shadow-xl rounded-lg overflow-hidden z-50"
-                                            >
-                                                {languages.map(lang => (
-                                                    <button
-                                                        key={lang.code}
-                                                        className="block w-full text-left px-4 py-2 hover:bg-zinc-100 transition-colors text-sm"
-                                                        onClick={() => changeLanguage(lang.code)}
-                                                    >
-                                                        {lang.name}
-                                                    </button>
-                                                ))}
-                                            </motion.div>
-                                        )}
-                                    </AnimatePresence>
-                                </div>
                             </div>
                         </div>
                     </motion.div>
@@ -307,6 +282,36 @@ export default function Header() {
                                 </span>
                             )}
                         </Link>
+
+                        <div className="relative">
+                            <button
+                                onClick={() => setIsLangOpen(!isLangOpen)}
+                                className="p-2 text-zinc-600 dark:text-zinc-400 hover:text-blue-600 transition-colors flex items-center gap-1 uppercase font-black text-[10px]"
+                            >
+                                <Globe size={20} />
+                                <span>{(i18n.language?.split('-')[0] || 'vi').toUpperCase()}</span>
+                            </button>
+                            <AnimatePresence>
+                                {isLangOpen && (
+                                    <motion.div
+                                        initial={{ opacity: 0, y: 10 }}
+                                        animate={{ opacity: 1, y: 0 }}
+                                        exit={{ opacity: 0, y: 10 }}
+                                        className="absolute right-0 mt-2 w-32 bg-white dark:bg-zinc-900 shadow-2xl rounded-2xl overflow-hidden z-50 border border-zinc-100 dark:border-zinc-800"
+                                    >
+                                        {languages.map(lang => (
+                                            <button
+                                                key={lang.code}
+                                                className="block w-full text-left px-4 py-3 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors text-xs font-bold"
+                                                onClick={() => changeLanguage(lang.code)}
+                                            >
+                                                {lang.name}
+                                            </button>
+                                        ))}
+                                    </motion.div>
+                                )}
+                            </AnimatePresence>
+                        </div>
 
                         {user ? (
                             <div className="relative">

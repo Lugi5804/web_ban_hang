@@ -341,6 +341,9 @@ i18n
     .init({
         resources,
         fallbackLng: 'vi',
+        supportedLngs: ['vi', 'en', 'zh'],
+        nonExplicitSupportedLngs: true,
+        load: 'languageOnly',
         interpolation: {
             escapeValue: false
         },
@@ -349,6 +352,7 @@ i18n
         },
         detection: {
             order: ['localStorage', 'navigator'],
+            lookupLocalStorage: 'i18nextLng',
             caches: ['localStorage']
         }
     });
