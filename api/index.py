@@ -274,6 +274,24 @@ def get_config(session: Session = Depends(get_session)):
     configs = session.exec(select(SiteConfig)).all()
     return {c.key: c.value for c in configs}
 
+@app.post("/api/config")
+def update_config(config_data: dict, session: Session = Depends(get_session)):
+    for key, value in config_data.items():
+        config = session.exec(select(SiteConfig).where(SiteConfig.key == key)).first()
+        if config:
+            config.value = str(value)
+            session.add(config)
+        else:
+            new_config = SiteConfig(key=key, value=str(value))
+            session.add(new_config)
+    session.commit()
+    return {"message": "Config updated successfully"}
+
+# --- Users ---
+@app.get("/api/users", response_model=List[User])
+def get_users(session: Session = Depends(get_session)):
+    return session.exec(select(User)).all()
+
 # --- Suppliers ---
 @app.get("/api/suppliers", response_model=List[Supplier])
 def get_suppliers(session: Session = Depends(get_session)):
@@ -349,6 +367,23 @@ def create_order(order_data: OrderCreate, session: Session = Depends(get_session
 def get_orders(email: str, session: Session = Depends(get_session)):
     statement = select(Order).where(Order.user_email == email).order_by(Order.created_at.desc())
     return session.exec(statement).all()
+
+@app.get("/api/admin/orders")
+def get_admin_orders(session: Session = Depends(get_session)):
+    # Fetch orders with their items and products
+    orders = session.exec(select(Order).order_by(Order.created_at.desc())).all()
+    return orders
+
+@app.put("/api/orders/{order_id}/status")
+def update_order_status(order_id: int, status: str, session: Session = Depends(get_session)):
+    order = session.get(Order, order_id)
+    if not order:
+        raise HTTPException(status_code=404, detail="Order not found")
+    order.status = status
+    session.add(order)
+    session.commit()
+    session.refresh(order)
+    return order
 
 # --- AI Chat ---
 class ChatMessage(BaseModel):

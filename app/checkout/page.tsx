@@ -20,6 +20,7 @@ export default function Checkout() {
         phone: '',
         address: ''
     });
+    const [config, setConfig] = useState<any>({});
 
     useEffect(() => {
         const fetchUser = async () => {
@@ -33,12 +34,22 @@ export default function Checkout() {
                 }));
             }
         };
+        const fetchConfig = async () => {
+            const res = await fetch('/api/config');
+            if (res.ok) setConfig(await res.json());
+        };
         fetchUser();
+        fetchConfig();
         setCartItems(getCart());
     }, []);
 
     const totalAmount = cartItems.reduce((sum, item) => sum + (item.price * item.quantity), 0);
-    const qrUrl = `https://img.vietqr.io/image/vcb-0001000xxxx-compact.png?amount=${totalAmount}&addInfo=Payment%20LS${Date.now()}`;
+
+    // Parse payment info for QR if it follows format like "Bank - Number - Name"
+    const paymentParts = config.payment_info?.split('-').map((s: string) => s.trim()) || [];
+    const bankId = paymentParts[0]?.toLowerCase() || 'vcb';
+    const accNo = paymentParts[1] || '0001000xxxx';
+    const qrUrl = `https://img.vietqr.io/image/${bankId}-${accNo}-compact.png?amount=${totalAmount}&addInfo=Thanh%20toan%20don%20hang%20LS${Date.now()}`;
 
     const handleNextStep = () => {
         if (step === 1 && (!formData.fullName || !formData.phone || !formData.address)) {
@@ -162,9 +173,15 @@ export default function Checkout() {
 
                         <div className="bg-white p-8 rounded-[2.5rem] shadow-2xl text-center border">
                             <img src={qrUrl} alt="Bank QR" className="w-64 h-64 mx-auto mb-6 rounded-2xl" />
-                            <div className="space-y-2">
-                                <p className="text-sm font-bold text-zinc-500">{t('checkout_amount_to_pay')}</p>
-                                <p className="text-4xl font-black text-blue-600">{totalAmount.toLocaleString()}đ</p>
+                            <div className="space-y-4">
+                                <div className="p-4 bg-zinc-50 rounded-2xl text-left">
+                                    <p className="text-[10px] font-bold text-zinc-400 uppercase mb-1">{t('checkout_payment_details')}</p>
+                                    <p className="text-sm font-bold whitespace-pre-line">{config.payment_info || 'Chưa cấu hình tài khoản'}</p>
+                                </div>
+                                <div className="space-y-1">
+                                    <p className="text-sm font-bold text-zinc-500">{t('checkout_amount_to_pay')}</p>
+                                    <p className="text-4xl font-black text-blue-600">{totalAmount.toLocaleString()}đ</p>
+                                </div>
                             </div>
                         </div>
 

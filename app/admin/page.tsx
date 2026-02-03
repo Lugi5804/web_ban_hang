@@ -3,7 +3,8 @@
 import React, { useState, useEffect } from 'react';
 import {
     BarChart3, Box, Newspaper, Settings, Users,
-    Plus, Search, Edit2, Trash2, ExternalLink
+    Plus, Search, Edit2, Trash2, ExternalLink,
+    ShoppingBag, CheckCircle, Clock, XCircle, Truck
 } from 'lucide-react';
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
@@ -27,16 +28,46 @@ interface News {
     created_at: string;
 }
 
+interface Order {
+    id: number;
+    user_email: string;
+    total_amount: number;
+    status: string;
+    address: string;
+    phone: string;
+    created_at: string;
+}
+
+interface User {
+    id: number;
+    email: string;
+    full_name: string;
+    is_admin: boolean;
+}
+
+interface Supplier {
+    id: number;
+    name: string;
+    logo_url: string;
+    website_url?: string;
+}
+
 export default function AdminDashboard() {
     const [activeTab, setActiveTab] = useState('products');
     const [products, setProducts] = useState<Product[]>([]);
     const [news, setNews] = useState<News[]>([]);
+    const [orders, setOrders] = useState<Order[]>([]);
+    const [users, setUsers] = useState<User[]>([]);
+    const [suppliers, setSuppliers] = useState<Supplier[]>([]);
+    const [config, setConfig] = useState<any>({});
     const [loading, setLoading] = useState(false);
 
     const tabs = [
         { id: 'stats', label: 'Thống kê', icon: BarChart3 },
+        { id: 'orders', label: 'Đơn hàng', icon: ShoppingBag },
         { id: 'products', label: 'Sản phẩm', icon: Box },
         { id: 'news', label: 'Tin tức', icon: Newspaper },
+        { id: 'suppliers', label: 'Nhà cung cấp', icon: Truck },
         { id: 'users', label: 'Thành viên', icon: Users },
         { id: 'settings', label: 'Cài đặt', icon: Settings },
     ];
@@ -51,6 +82,18 @@ export default function AdminDashboard() {
                 } else if (activeTab === 'news') {
                     const res = await fetch('/api/news');
                     if (res.ok) setNews(await res.json());
+                } else if (activeTab === 'orders') {
+                    const res = await fetch('/api/admin/orders');
+                    if (res.ok) setOrders(await res.json());
+                } else if (activeTab === 'users') {
+                    const res = await fetch('/api/users');
+                    if (res.ok) setUsers(await res.json());
+                } else if (activeTab === 'suppliers') {
+                    const res = await fetch('/api/suppliers');
+                    if (res.ok) setSuppliers(await res.json());
+                } else if (activeTab === 'settings') {
+                    const res = await fetch('/api/config');
+                    if (res.ok) setConfig(await res.json());
                 }
             } catch (error) {
                 console.error("Failed to fetch data:", error);
@@ -59,7 +102,7 @@ export default function AdminDashboard() {
             }
         };
 
-        if (activeTab === 'products' || activeTab === 'news') {
+        if (['products', 'news', 'orders', 'users', 'suppliers', 'settings'].includes(activeTab)) {
             fetchData();
         }
     }, [activeTab]);
@@ -134,6 +177,40 @@ export default function AdminDashboard() {
             }
         } catch (error) {
             console.error("Delete error:", error);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const handleUpdateOrderStatus = async (orderId: number, status: string) => {
+        setLoading(true);
+        try {
+            const res = await fetch(`/api/orders/${orderId}/status?status=${status}`, { method: 'PUT' });
+            if (res.ok) {
+                const refreshRes = await fetch('/api/admin/orders');
+                setOrders(await refreshRes.json());
+            }
+        } catch (error) {
+            console.error("Update status error:", error);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const handleSaveConfig = async (e: React.FormEvent) => {
+        e.preventDefault();
+        setLoading(true);
+        try {
+            const res = await fetch('/api/config', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(config),
+            });
+            if (res.ok) {
+                alert("Đã lưu cài đặt");
+            }
+        } catch (error) {
+            console.error("Save config error:", error);
         } finally {
             setLoading(false);
         }
@@ -255,7 +332,7 @@ export default function AdminDashboard() {
                         <h1 className="text-4xl font-black mb-2">{tabs.find(t => t.id === activeTab)?.label}</h1>
                         <p className="text-zinc-500 text-sm">Quản lý nội dung hệ thống</p>
                     </div>
-                    {(activeTab === 'products' || activeTab === 'news') && (
+                    {(activeTab === 'products' || activeTab === 'news' || activeTab === 'suppliers') && (
                         <button onClick={() => openModal()} className="px-6 py-3 bg-blue-600 text-white rounded-2xl font-black flex items-center gap-2 shadow-xl shadow-blue-200 dark:shadow-none hover:bg-blue-700 transition">
                             <Plus size={20} /> Thêm mới
                         </button>
@@ -318,9 +395,144 @@ export default function AdminDashboard() {
                                 </table>
                             )}
 
-                            {activeTab !== 'products' && activeTab !== 'news' && (
+                            {activeTab === 'orders' && (
+                                <table className="w-full">
+                                    <thead className="bg-zinc-50 dark:bg-zinc-800/50">
+                                        <tr>
+                                            <th className="px-8 py-4 text-left text-xs font-black uppercase text-zinc-500 tracking-wider">ID</th>
+                                            <th className="px-8 py-4 text-left text-xs font-black uppercase text-zinc-500 tracking-wider">Khách hàng</th>
+                                            <th className="px-8 py-4 text-left text-xs font-black uppercase text-zinc-500 tracking-wider">Tổng tiền</th>
+                                            <th className="px-8 py-4 text-left text-xs font-black uppercase text-zinc-500 tracking-wider">Trạng thái</th>
+                                            <th className="px-8 py-4 text-right text-xs font-black uppercase text-zinc-500 tracking-wider">Thao tác</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
+                                        {orders.map((order) => (
+                                            <tr key={order.id} className="hover:bg-zinc-50/50 dark:hover:bg-zinc-800/30 transition-colors">
+                                                <td className="px-8 py-6 font-bold">#{order.id}</td>
+                                                <td className="px-8 py-6">
+                                                    <div className="font-bold">{order.user_email}</div>
+                                                    <div className="text-xs text-zinc-500">{order.phone}</div>
+                                                </td>
+                                                <td className="px-8 py-6 text-blue-600 font-bold">{order.total_amount.toLocaleString()}đ</td>
+                                                <td className="px-8 py-6">
+                                                    <span className={cn(
+                                                        "px-3 py-1 rounded-full text-[10px] font-black uppercase",
+                                                        order.status === 'completed' ? "bg-green-100 text-green-700" :
+                                                            order.status === 'pending' ? "bg-yellow-100 text-yellow-700" :
+                                                                "bg-zinc-100 text-zinc-700"
+                                                    )}>
+                                                        {order.status}
+                                                    </span>
+                                                </td>
+                                                <td className="px-8 py-6 text-right space-x-2">
+                                                    {order.status === 'pending' && (
+                                                        <button onClick={() => handleUpdateOrderStatus(order.id, 'completed')} className="p-2 text-green-600 hover:bg-green-50 rounded-lg transition-colors" title="Duyệt đã thanh toán">
+                                                            <CheckCircle size={18} />
+                                                        </button>
+                                                    )}
+                                                    <button onClick={() => alert(JSON.stringify(order, null, 2))} className="p-2 text-zinc-400 hover:text-blue-600 transition-colors">
+                                                        <ExternalLink size={16} />
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
+                            )}
+
+                            {activeTab === 'users' && (
+                                <table className="w-full">
+                                    <thead className="bg-zinc-50 dark:bg-zinc-800/50">
+                                        <tr>
+                                            <th className="px-8 py-4 text-left text-xs font-black uppercase text-zinc-500 tracking-wider">ID</th>
+                                            <th className="px-8 py-4 text-left text-xs font-black uppercase text-zinc-500 tracking-wider">Họ tên</th>
+                                            <th className="px-8 py-4 text-left text-xs font-black uppercase text-zinc-500 tracking-wider">Email</th>
+                                            <th className="px-8 py-4 text-left text-xs font-black uppercase text-zinc-500 tracking-wider">Vai trò</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
+                                        {users.map((user) => (
+                                            <tr key={user.id} className="hover:bg-zinc-50/50 dark:hover:bg-zinc-800/30 transition-colors">
+                                                <td className="px-8 py-6 font-bold">{user.id}</td>
+                                                <td className="px-8 py-6 font-bold">{user.full_name}</td>
+                                                <td className="px-8 py-6">{user.email}</td>
+                                                <td className="px-8 py-6">
+                                                    <span className={cn(
+                                                        "px-3 py-1 rounded-full text-[10px] font-black uppercase",
+                                                        user.is_admin ? "bg-red-100 text-red-700" : "bg-blue-100 text-blue-700"
+                                                    )}>
+                                                        {user.is_admin ? 'ADMIN' : 'MEMBER'}
+                                                    </span>
+                                                </td>
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
+                            )}
+
+                            {activeTab === 'suppliers' && (
+                                <table className="w-full">
+                                    <thead className="bg-zinc-50 dark:bg-zinc-800/50">
+                                        <tr>
+                                            <th className="px-8 py-4 text-left text-xs font-black uppercase text-zinc-500 tracking-wider">Logo</th>
+                                            <th className="px-8 py-4 text-left text-xs font-black uppercase text-zinc-500 tracking-wider">Tên nhà cung cấp</th>
+                                            <th className="px-8 py-4 text-left text-xs font-black uppercase text-zinc-500 tracking-wider">Website</th>
+                                            <th className="px-8 py-4 text-right text-xs font-black uppercase text-zinc-500 tracking-wider">Thao tác</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
+                                        {suppliers.map((s) => (
+                                            <tr key={s.id} className="hover:bg-zinc-50/50 dark:hover:bg-zinc-800/30 transition-colors">
+                                                <td className="px-8 py-6">
+                                                    <img src={s.logo_url} alt={s.name} className="w-10 h-10 object-contain bg-white rounded-lg border p-1" />
+                                                </td>
+                                                <td className="px-8 py-6 font-bold">{s.name}</td>
+                                                <td className="px-8 py-6 text-zinc-500">{s.website_url || '-'}</td>
+                                                <td className="px-8 py-6 text-right space-x-2">
+                                                    <button onClick={() => openModal(s)} className="p-2 text-zinc-400 hover:text-blue-600 transition-colors"><Edit2 size={16} /></button>
+                                                    <button onClick={() => handleDelete(s.id)} className="p-2 text-zinc-400 hover:text-red-500 transition-colors"><Trash2 size={16} /></button>
+                                                </td>
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
+                            )}
+
+                            {activeTab === 'settings' && (
+                                <form onSubmit={handleSaveConfig} className="p-12 space-y-8 max-w-2xl mx-auto">
+                                    <h3 className="text-2xl font-black mb-8">Thông tin website</h3>
+                                    <div className="space-y-6">
+                                        <div>
+                                            <label className="block text-xs font-bold uppercase text-zinc-500 mb-2">Thông tin liên hệ (Địa chỉ/SĐT)</label>
+                                            <textarea
+                                                className="w-full p-4 rounded-2xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 h-24"
+                                                value={config.contact_info || ''}
+                                                onChange={(e) => setConfig({ ...config, contact_info: e.target.value })}
+                                                placeholder="VD: 123 Đường ABC, Quận X..."
+                                            />
+                                        </div>
+                                        <div>
+                                            <label className="block text-xs font-bold uppercase text-zinc-500 mb-2">Thông tin thanh toán (Ngân hàng/STK)</label>
+                                            <textarea
+                                                className="w-full p-4 rounded-2xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 h-32"
+                                                value={config.payment_info || ''}
+                                                onChange={(e) => setConfig({ ...config, payment_info: e.target.value })}
+                                                placeholder="VD: Vietcombank - 123456789 - LUONG VAN A"
+                                            />
+                                        </div>
+                                    </div>
+                                    <div className="flex justify-end pt-8">
+                                        <button type="submit" className="px-12 py-4 bg-blue-600 text-white rounded-2xl font-black shadow-xl shadow-blue-200 dark:shadow-blue-900/20 hover:bg-blue-700 transition">
+                                            Lưu cấu hình
+                                        </button>
+                                    </div>
+                                </form>
+                            )}
+
+                            {activeTab === 'stats' && (
                                 <div className="p-12 text-center text-zinc-400 italic">
-                                    Tính năng đang phát triển...
+                                    Tính năng thống kê đang phát triển...
                                 </div>
                             )}
                         </>
