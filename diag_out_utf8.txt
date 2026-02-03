@@ -1,0 +1,70 @@
+﻿Connecting to DB: db.bxpabqlxgcyrrtygbsng.supabase.co:5432/postgres
+DATABASE CONNECTION ERROR: (psycopg2.OperationalError) could not translate host name "db.bxpabqlxgcyrrtygbsng.supabase.co" to address: Name or service not known
+
+(Background on this error at: https://sqlalche.me/e/20/e3q8)
+Falling back to local SQLite: sqlite:///./test.db
+Forcing table creation...
+2026-02-03 17:17:22,726 INFO sqlalchemy.engine.Engine BEGIN (implicit)
+2026-02-03 17:17:22,727 INFO sqlalchemy.engine.Engine PRAGMA main.table_info("user")
+2026-02-03 17:17:22,727 INFO sqlalchemy.engine.Engine [raw sql] ()
+2026-02-03 17:17:22,728 INFO sqlalchemy.engine.Engine PRAGMA main.table_info("category")
+2026-02-03 17:17:22,728 INFO sqlalchemy.engine.Engine [raw sql] ()
+2026-02-03 17:17:22,728 INFO sqlalchemy.engine.Engine PRAGMA main.table_info("product")
+2026-02-03 17:17:22,728 INFO sqlalchemy.engine.Engine [raw sql] ()
+2026-02-03 17:17:22,729 INFO sqlalchemy.engine.Engine PRAGMA main.table_info("news")
+2026-02-03 17:17:22,729 INFO sqlalchemy.engine.Engine [raw sql] ()
+2026-02-03 17:17:22,729 INFO sqlalchemy.engine.Engine PRAGMA main.table_info("siteconfig")
+2026-02-03 17:17:22,729 INFO sqlalchemy.engine.Engine [raw sql] ()
+2026-02-03 17:17:22,729 INFO sqlalchemy.engine.Engine PRAGMA main.table_info("supplier")
+2026-02-03 17:17:22,729 INFO sqlalchemy.engine.Engine [raw sql] ()
+2026-02-03 17:17:22,729 INFO sqlalchemy.engine.Engine PRAGMA main.table_info("order")
+2026-02-03 17:17:22,729 INFO sqlalchemy.engine.Engine [raw sql] ()
+2026-02-03 17:17:22,729 INFO sqlalchemy.engine.Engine PRAGMA main.table_info("orderitem")
+2026-02-03 17:17:22,729 INFO sqlalchemy.engine.Engine [raw sql] ()
+2026-02-03 17:17:22,730 INFO sqlalchemy.engine.Engine COMMIT
+Checking tables...
+2026-02-03 17:17:22,730 INFO sqlalchemy.engine.Engine BEGIN (implicit)
+2026-02-03 17:17:22,730 INFO sqlalchemy.engine.Engine SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite~_%' ESCAPE '~' ORDER BY name
+2026-02-03 17:17:22,730 INFO sqlalchemy.engine.Engine [raw sql] ()
+2026-02-03 17:17:22,730 INFO sqlalchemy.engine.Engine ROLLBACK
+Tables found: ['category', 'news', 'order', 'orderitem', 'product', 'siteconfig', 'supplier', 'user']
+2026-02-03 17:17:22,731 INFO sqlalchemy.engine.Engine BEGIN (implicit)
+2026-02-03 17:17:22,731 INFO sqlalchemy.engine.Engine PRAGMA main.table_xinfo("category")
+2026-02-03 17:17:22,731 INFO sqlalchemy.engine.Engine [raw sql] ()
+2026-02-03 17:17:22,731 INFO sqlalchemy.engine.Engine ROLLBACK
+Table category columns: ['id', 'name', 'slug']
+2026-02-03 17:17:22,731 INFO sqlalchemy.engine.Engine BEGIN (implicit)
+2026-02-03 17:17:22,731 INFO sqlalchemy.engine.Engine PRAGMA main.table_xinfo("news")
+2026-02-03 17:17:22,731 INFO sqlalchemy.engine.Engine [raw sql] ()
+2026-02-03 17:17:22,731 INFO sqlalchemy.engine.Engine ROLLBACK
+Table news columns: ['id', 'title', 'slug', 'content', 'thumbnail_url', 'author', 'created_at']
+2026-02-03 17:17:22,733 INFO sqlalchemy.engine.Engine BEGIN (implicit)
+2026-02-03 17:17:22,733 INFO sqlalchemy.engine.Engine PRAGMA main.table_xinfo("order")
+2026-02-03 17:17:22,733 INFO sqlalchemy.engine.Engine [raw sql] ()
+2026-02-03 17:17:22,733 INFO sqlalchemy.engine.Engine ROLLBACK
+Table order columns: ['id', 'user_email', 'total_amount', 'status', 'address', 'phone', 'created_at', 'user_id']
+2026-02-03 17:17:22,733 INFO sqlalchemy.engine.Engine BEGIN (implicit)
+2026-02-03 17:17:22,733 INFO sqlalchemy.engine.Engine PRAGMA main.table_xinfo("orderitem")
+2026-02-03 17:17:22,733 INFO sqlalchemy.engine.Engine [raw sql] ()
+2026-02-03 17:17:22,734 INFO sqlalchemy.engine.Engine ROLLBACK
+Table orderitem columns: ['id', 'order_id', 'product_id', 'quantity', 'price']
+2026-02-03 17:17:22,734 INFO sqlalchemy.engine.Engine BEGIN (implicit)
+2026-02-03 17:17:22,734 INFO sqlalchemy.engine.Engine PRAGMA main.table_xinfo("product")
+2026-02-03 17:17:22,734 INFO sqlalchemy.engine.Engine [raw sql] ()
+2026-02-03 17:17:22,735 INFO sqlalchemy.engine.Engine ROLLBACK
+Table product columns: ['id', 'name', 'slug', 'description', 'price', 'image_url', 'stock', 'category_id', 'is_featured', 'created_at']
+2026-02-03 17:17:22,735 INFO sqlalchemy.engine.Engine BEGIN (implicit)
+2026-02-03 17:17:22,735 INFO sqlalchemy.engine.Engine PRAGMA main.table_xinfo("siteconfig")
+2026-02-03 17:17:22,736 INFO sqlalchemy.engine.Engine [raw sql] ()
+2026-02-03 17:17:22,736 INFO sqlalchemy.engine.Engine ROLLBACK
+Table siteconfig columns: ['id', 'key', 'value']
+2026-02-03 17:17:22,736 INFO sqlalchemy.engine.Engine BEGIN (implicit)
+2026-02-03 17:17:22,736 INFO sqlalchemy.engine.Engine PRAGMA main.table_xinfo("supplier")
+2026-02-03 17:17:22,736 INFO sqlalchemy.engine.Engine [raw sql] ()
+2026-02-03 17:17:22,736 INFO sqlalchemy.engine.Engine ROLLBACK
+Table supplier columns: ['id', 'name', 'logo_url', 'website_url']
+2026-02-03 17:17:22,736 INFO sqlalchemy.engine.Engine BEGIN (implicit)
+2026-02-03 17:17:22,736 INFO sqlalchemy.engine.Engine PRAGMA main.table_xinfo("user")
+2026-02-03 17:17:22,736 INFO sqlalchemy.engine.Engine [raw sql] ()
+2026-02-03 17:17:22,737 INFO sqlalchemy.engine.Engine ROLLBACK
+Table user columns: ['id', 'email', 'full_name', 'phone', 'billing_address', 'hashed_password', 'avatar_url', 'is_admin', 'created_at']

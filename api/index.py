@@ -28,6 +28,21 @@ app = FastAPI()
 def on_startup():
     try:
         create_db_and_tables()
+        # Seed default admin if empty
+        with Session(engine) as session:
+            admin = session.exec(select(User).where(User.email == "admin@admin.com")).first()
+            if not admin:
+                from passlib.context import CryptContext
+                pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
+                new_admin = User(
+                    email="admin@admin.com",
+                    full_name="Administrator",
+                    hashed_password=pwd_context.hash("admin123"),
+                    is_admin=True
+                )
+                session.add(new_admin)
+                session.commit()
+                print("Default admin created: admin@admin.com / admin123")
     except Exception as e:
         print(f"Startup Error: {e}")
         # preventing app crash so we can see the error in /api/seed
@@ -297,9 +312,16 @@ def create_user(user_data: dict, session: Session = Depends(get_session)):
     import traceback
     from sqlalchemy.exc import IntegrityError
     try:
+        from passlib.context import CryptContext
+        pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
+        
         # Filter out fields that are not in the User model or should be auto-generated
         allowed_fields = {"email", "full_name", "hashed_password", "phone", "billing_address", "avatar_url", "is_admin"}
         filtered_data = {k: v for k, v in user_data.items() if k in allowed_fields}
+        
+        # Hash password if provided
+        if "hashed_password" in filtered_data:
+            filtered_data["hashed_password"] = pwd_context.hash(filtered_data["hashed_password"])
         
         user = User(**filtered_data)
         session.add(user)
@@ -324,10 +346,15 @@ def update_user(user_id: int, user_data: dict, session: Session = Depends(get_se
             raise HTTPException(status_code=404, detail="User not found")
         
         user_dict = user_data.copy()
-        allowed_fields = {"email", "full_name", "phone", "billing_address", "avatar_url", "is_admin"}
+        allowed_fields = {"email", "full_name", "phone", "billing_address", "avatar_url", "is_admin", "hashed_password"}
+        
+        from passlib.context import CryptContext
+        pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
         
         for key, value in user_dict.items():
             if key in allowed_fields:
+                if key == "hashed_password" and value:
+                    value = pwd_context.hash(value)
                 setattr(user, key, value)
             
         session.add(user)

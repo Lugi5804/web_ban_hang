@@ -40,7 +40,12 @@ export const uploadFile = async (bucket: string, path: string, file: File) => {
     const { data, error } = await supabase.storage.from(bucket).upload(path, file, {
         upsert: true
     });
-    if (error) throw error;
+    if (error) {
+        if (error.message.includes('bucket not found')) {
+            throw new Error(`Bucket '${bucket}' không tồn tại. Vui lòng tạo bucket này trong Supabase dashboard.`);
+        }
+        throw error;
+    }
     const { data: { publicUrl } } = supabase.storage.from(bucket).getPublicUrl(data.path);
     return publicUrl;
 };

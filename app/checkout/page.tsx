@@ -52,7 +52,7 @@ export default function Checkout() {
     const qrUrl = config.qr_url || `https://img.vietqr.io/image/${bankId}-${accNo}-compact.png?amount=${totalAmount}&addInfo=Thanh%20toan%20don%20hang%20LS${Date.now()}`;
 
     const handleNextStep = () => {
-        if (step === 1 && (!formData.fullName || !formData.phone || !formData.address)) {
+        if (step === 1 && (!formData.fullName || !formData.phone || !formData.address || !formData.email)) {
             alert(t('checkout_error_fill_info'));
             return;
         }
@@ -85,6 +85,7 @@ export default function Checkout() {
                 setStep(3);
             } else {
                 const errorData = await res.json().catch(() => ({}));
+                console.error("Order completion failed:", errorData);
                 alert(`${t('checkout_error_create_order')}: ${errorData.detail || errorData.error || 'Unknown error'}`);
             }
         } catch (err) {

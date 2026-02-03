@@ -30,10 +30,15 @@ print(f"Connecting to DB: {DATABASE_URL.split('@')[-1] if '@' in DATABASE_URL el
 
 try:
     engine = create_engine(DATABASE_URL, echo=True, pool_pre_ping=True, connect_args=connect_args)
+    # Test connection immediately
+    with engine.connect() as conn:
+        pass
+    print("Database connection successful!")
 except Exception as e:
-    print(f"Failed to create engine with provided URL: {e}")
-    # Fallback to in-memory SQLite to allow app to boot and show error
-    DATABASE_URL = "sqlite://"
+    print(f"DATABASE CONNECTION ERROR: {e}")
+    # Fallback to local SQLite if remote fails
+    DATABASE_URL = "sqlite:///./test.db"
+    print(f"Falling back to local SQLite: {DATABASE_URL}")
     connect_args = {}
     engine = create_engine(DATABASE_URL, echo=True, connect_args=connect_args)
 
