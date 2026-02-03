@@ -160,7 +160,8 @@ export default function AdminDashboard() {
                 else if (activeTab === 'suppliers') setSuppliers(newData);
                 closeModal();
             } else {
-                alert("Lỗi khi lưu dữ liệu");
+                const errorData = await res.json().catch(() => ({}));
+                alert(`Lỗi khi lưu dữ liệu: ${errorData.detail || 'Vui lòng thử lại sau'}`);
             }
         } catch (error) {
             console.error("Save error:", error);
@@ -224,9 +225,9 @@ export default function AdminDashboard() {
             const fileName = `qr-code-${Date.now()}.${file.name.split('.').pop()}`;
             const publicUrl = await uploadFile('avatars', fileName, file);
             setConfig({ ...config, qr_url: publicUrl });
-        } catch (err) {
+        } catch (err: any) {
             console.error("Upload error:", err);
-            alert("Lỗi khi tải mã QR");
+            alert(`Lỗi khi tải mã QR: ${err.message || err.error_description || 'Unknown error'}. Đảm bảo bucket 'avatars' tồn tại và có quyền upload.`);
         } finally {
             setUploading(false);
         }

@@ -294,33 +294,51 @@ def get_users(session: Session = Depends(get_session)):
 
 @app.post("/api/users")
 def create_user(user_data: dict, session: Session = Depends(get_session)):
-    # Filter out fields that are not in the User model or should be auto-generated
-    allowed_fields = {"email", "full_name", "hashed_password", "phone", "billing_address", "avatar_url", "is_admin"}
-    filtered_data = {k: v for k, v in user_data.items() if k in allowed_fields}
-    
-    user = User(**filtered_data)
-    session.add(user)
-    session.commit()
-    session.refresh(user)
-    return user
+    import traceback
+    from sqlalchemy.exc import IntegrityError
+    try:
+        # Filter out fields that are not in the User model or should be auto-generated
+        allowed_fields = {"email", "full_name", "hashed_password", "phone", "billing_address", "avatar_url", "is_admin"}
+        filtered_data = {k: v for k, v in user_data.items() if k in allowed_fields}
+        
+        user = User(**filtered_data)
+        session.add(user)
+        session.commit()
+        session.refresh(user)
+        return user
+    except IntegrityError:
+        session.rollback()
+        raise HTTPException(status_code=400, detail="Email đã tồn tại trong hệ thống")
+    except Exception as e:
+        session.rollback()
+        print(f"Create user error: {e}")
+        print(traceback.format_exc())
+        raise HTTPException(status_code=500, detail=str(e))
 
 @app.put("/api/users/{user_id}")
 def update_user(user_id: int, user_data: dict, session: Session = Depends(get_session)):
-    user = session.get(User, user_id)
-    if not user:
-        raise HTTPException(status_code=404, detail="User not found")
-    
-    user_dict = user_data.copy()
-    allowed_fields = {"email", "full_name", "phone", "billing_address", "avatar_url", "is_admin"}
-    
-    for key, value in user_dict.items():
-        if key in allowed_fields:
-            setattr(user, key, value)
+    import traceback
+    try:
+        user = session.get(User, user_id)
+        if not user:
+            raise HTTPException(status_code=404, detail="User not found")
         
-    session.add(user)
-    session.commit()
-    session.refresh(user)
-    return user
+        user_dict = user_data.copy()
+        allowed_fields = {"email", "full_name", "phone", "billing_address", "avatar_url", "is_admin"}
+        
+        for key, value in user_dict.items():
+            if key in allowed_fields:
+                setattr(user, key, value)
+            
+        session.add(user)
+        session.commit()
+        session.refresh(user)
+        return user
+    except Exception as e:
+        session.rollback()
+        print(f"Update user error: {e}")
+        print(traceback.format_exc())
+        raise HTTPException(status_code=500, detail=str(e))
 
 @app.delete("/api/users/{user_id}")
 def delete_user(user_id: int, session: Session = Depends(get_session)):
@@ -371,10 +389,55 @@ def get_profile(email: str, session: Session = Depends(get_session)):
 def get_suppliers(session: Session = Depends(get_session)):
     return session.exec(select(Supplier)).all()
 
+@app.post("/api/suppliers", response_model=Supplier)
+def create_supplier(supplier: Supplier, session: Session = Depends(get_session)):
+    session.add(supplier)
+    session.commit()
+    session.refresh(supplier)
+    return supplier
+
+@app.put("/api/suppliers/{supplier_id}")
+def update_supplier(supplier_id: int, supplier_data: dict, session: Session = Depends(get_session)):
+    supplier = session.get(Supplier, supplier_id)
+    if not supplier:
+        raise HTTPException(status_code=404, detail="Supplier not found")
+    
+    for key, value in supplier_data.items():
+        if key != "id":
+            setattr(supplier, key, value)
+        
+    session.add(supplier)
+    session.commit()
+    session.refresh(supplier)
+    return supplier
+
+@app.delete("/api/suppliers/{supplier_id}")
+def delete_supplier(supplier_id: int, session: Session = Depends(get_session)):
+    supplier = session.get(Supplier, supplier_id)
+    if not supplier:
+        raise HTTPException(status_code=404, detail="Supplier not found")
+    session.delete(supplier)
+    session.commit()
+    return {"message": "Supplier deleted successfully"}
+
 # Health check
 @app.get("/api/health")
 def health_check():
     return {"status": "ok"}
+
+@app.get("/api/check-db")
+def check_db(session: Session = Depends(get_session)):
+    from sqlalchemy import text
+    try:
+        session.exec(text("SELECT 1"))
+        from .database import engine
+        return {
+            "status": "connected",
+            "db": engine.name,
+            "url_host": engine.url.host if engine.url.host else "local"
+        }
+    except Exception as e:
+        return {"status": "error", "message": str(e)}
 
 # --- Search ---
 @app.get("/api/search")
@@ -406,39 +469,41 @@ class OrderCreate(BaseModel):
 
 @app.post("/api/orders")
 def create_order(order_data: OrderCreate, session: Session = Depends(get_session)):
-    # 1. Create Order
-    new_order = Order(
-        user_email=order_data.user_email,
-        total_amount=order_data.total_amount,
-        address=order_data.address,
-        phone=order_data.phone,
-        status="pending"
-    )
-    # Check if user exists in database to link user_id
-    user = session.exec(select(User).where(User.email == order_data.user_email)).first()
-    if user:
-        new_order.user_id = user.id
-        
-    session.add(new_order)
-    session.flush() # Get the ID
-    
-    # 2. Create Order Items
-    for item in order_data.items:
-        order_item = OrderItem(
-            order_id=new_order.id,
-            product_id=item.product_id,
-            quantity=item.quantity,
-            price=item.price
-        )
-        session.add(order_item)
-        
+    import traceback
     try:
+        # 1. Create Order
+        new_order = Order(
+            user_email=order_data.user_email,
+            total_amount=order_data.total_amount,
+            address=order_data.address,
+            phone=order_data.phone,
+            status="pending"
+        )
+        # Check if user exists in database to link user_id
+        user = session.exec(select(User).where(User.email == order_data.user_email)).first()
+        if user:
+            new_order.user_id = user.id
+            
+        session.add(new_order)
+        session.flush() # Get the ID
+        
+        # 2. Create Order Items
+        for item in order_data.items:
+            order_item = OrderItem(
+                order_id=new_order.id,
+                product_id=item.product_id,
+                quantity=item.quantity,
+                price=item.price
+            )
+            session.add(order_item)
+            
         session.commit()
         session.refresh(new_order)
         return {"message": "Order created successfully", "order_id": new_order.id}
     except Exception as e:
         session.rollback()
-        print(f"Order commit error: {e}")
+        print(f"Order creation error: {e}")
+        print(traceback.format_exc())
         raise HTTPException(status_code=500, detail=str(e))
 
 @app.get("/api/orders")
