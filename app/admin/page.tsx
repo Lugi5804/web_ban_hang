@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import supabase, { uploadFile } from '@/lib/supabase/client';
 import {
     BarChart3, Box, Newspaper, Settings, Users,
     Plus, Search, Edit2, Trash2, ExternalLink,
@@ -61,6 +62,7 @@ export default function AdminDashboard() {
     const [suppliers, setSuppliers] = useState<Supplier[]>([]);
     const [config, setConfig] = useState<any>({});
     const [loading, setLoading] = useState(false);
+    const [uploading, setUploading] = useState(false);
 
     const tabs = [
         { id: 'stats', label: 'Thống kê', icon: BarChart3 },
@@ -194,6 +196,23 @@ export default function AdminDashboard() {
             console.error("Update status error:", error);
         } finally {
             setLoading(false);
+        }
+    };
+
+    const handleQRUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+
+        setUploading(true);
+        try {
+            const fileName = `qr-code-${Date.now()}.${file.name.split('.').pop()}`;
+            const publicUrl = await uploadFile('settings', fileName, file);
+            setConfig({ ...config, qr_url: publicUrl });
+        } catch (err) {
+            console.error("Upload error:", err);
+            alert("Lỗi khi tải mã QR");
+        } finally {
+            setUploading(false);
         }
     };
 
@@ -520,6 +539,19 @@ export default function AdminDashboard() {
                                                 onChange={(e) => setConfig({ ...config, payment_info: e.target.value })}
                                                 placeholder="VD: Vietcombank - 123456789 - LUONG VAN A"
                                             />
+                                        </div>
+                                        <div>
+                                            <label className="block text-xs font-bold uppercase text-zinc-500 mb-2">Ảnh mã QR thanh toán</label>
+                                            <div className="flex items-center gap-6">
+                                                {config.qr_url && (
+                                                    <img src={config.qr_url} alt="QR Code" className="w-32 h-32 object-contain border rounded-2xl bg-white" />
+                                                )}
+                                                <label className="px-6 py-4 bg-zinc-100 dark:bg-zinc-800 rounded-2xl text-sm font-bold cursor-pointer hover:bg-zinc-200 transition-colors">
+                                                    {config.qr_url ? 'Thay đổi mã QR' : 'Tải lên mã QR'}
+                                                    <input type="file" className="hidden" accept="image/*" onChange={handleQRUpload} disabled={uploading} />
+                                                </label>
+                                                {uploading && <div className="animate-spin w-5 h-5 border-2 border-blue-600 border-t-transparent rounded-full"></div>}
+                                            </div>
                                         </div>
                                     </div>
                                     <div className="flex justify-end pt-8">

@@ -6,6 +6,8 @@ class User(SQLModel, table=True):
     id: Optional[int] = Field(default=None, primary_key=True)
     email: str = Field(unique=True, index=True)
     full_name: str
+    phone: Optional[str] = None
+    billing_address: Optional[str] = None
     hashed_password: str
     avatar_url: Optional[str] = None
     is_admin: bool = Field(default=False)

@@ -292,6 +292,41 @@ def update_config(config_data: dict, session: Session = Depends(get_session)):
 def get_users(session: Session = Depends(get_session)):
     return session.exec(select(User)).all()
 
+@app.put("/api/profile")
+def update_profile(profile_data: dict, session: Session = Depends(get_session)):
+    email = profile_data.get("email")
+    if not email:
+        return {"error": "Email is required"}, 400
+    
+    user = session.exec(select(User).where(User.email == email)).first()
+    if not user:
+        # Create user if it doesn't exist (sync from Supabase)
+        user = User(
+            email=email,
+            full_name=profile_data.get("full_name", "User"),
+            hashed_password="EXTERNAL_AUTH", # Managed by Supabase
+            phone=profile_data.get("phone"),
+            billing_address=profile_data.get("billing_address"),
+            avatar_url=profile_data.get("avatar_url")
+        )
+        session.add(user)
+    else:
+        user.full_name = profile_data.get("full_name", user.full_name)
+        user.phone = profile_data.get("phone", user.phone)
+        user.billing_address = profile_data.get("billing_address", user.billing_address)
+        user.avatar_url = profile_data.get("avatar_url", user.avatar_url)
+    
+    session.commit()
+    session.refresh(user)
+    return user
+
+@app.get("/api/profile")
+def get_profile(email: str, session: Session = Depends(get_session)):
+    user = session.exec(select(User).where(User.email == email)).first()
+    if not user:
+        return {"error": "User not found"}, 404
+    return user
+
 # --- Suppliers ---
 @app.get("/api/suppliers", response_model=List[Supplier])
 def get_suppliers(session: Session = Depends(get_session)):

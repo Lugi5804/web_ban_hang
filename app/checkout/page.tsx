@@ -49,7 +49,7 @@ export default function Checkout() {
     const paymentParts = config.payment_info?.split('-').map((s: string) => s.trim()) || [];
     const bankId = paymentParts[0]?.toLowerCase() || 'vcb';
     const accNo = paymentParts[1] || '0001000xxxx';
-    const qrUrl = `https://img.vietqr.io/image/${bankId}-${accNo}-compact.png?amount=${totalAmount}&addInfo=Thanh%20toan%20don%20hang%20LS${Date.now()}`;
+    const qrUrl = config.qr_url || `https://img.vietqr.io/image/${bankId}-${accNo}-compact.png?amount=${totalAmount}&addInfo=Thanh%20toan%20don%20hang%20LS${Date.now()}`;
 
     const handleNextStep = () => {
         if (step === 1 && (!formData.fullName || !formData.phone || !formData.address)) {
