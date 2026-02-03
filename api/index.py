@@ -294,7 +294,11 @@ def get_users(session: Session = Depends(get_session)):
 
 @app.post("/api/users")
 def create_user(user_data: dict, session: Session = Depends(get_session)):
-    user = User(**user_data)
+    # Filter out fields that are not in the User model or should be auto-generated
+    allowed_fields = {"email", "full_name", "hashed_password", "phone", "billing_address", "avatar_url", "is_admin"}
+    filtered_data = {k: v for k, v in user_data.items() if k in allowed_fields}
+    
+    user = User(**filtered_data)
     session.add(user)
     session.commit()
     session.refresh(user)
@@ -306,12 +310,12 @@ def update_user(user_id: int, user_data: dict, session: Session = Depends(get_se
     if not user:
         raise HTTPException(status_code=404, detail="User not found")
     
-    user_dict = user_data.dict(exclude_unset=True)
-    if "id" in user_dict: del user_dict["id"]
-    if "hashed_password" in user_dict: del user_dict["hashed_password"] # Don't update password here
+    user_dict = user_data.copy()
+    allowed_fields = {"email", "full_name", "phone", "billing_address", "avatar_url", "is_admin"}
     
     for key, value in user_dict.items():
-        setattr(user, key, value)
+        if key in allowed_fields:
+            setattr(user, key, value)
         
     session.add(user)
     session.commit()
@@ -416,8 +420,7 @@ def create_order(order_data: OrderCreate, session: Session = Depends(get_session
         new_order.user_id = user.id
         
     session.add(new_order)
-    session.commit()
-    session.refresh(new_order)
+    session.flush() # Get the ID
     
     # 2. Create Order Items
     for item in order_data.items:
@@ -429,9 +432,14 @@ def create_order(order_data: OrderCreate, session: Session = Depends(get_session
         )
         session.add(order_item)
         
-    session.commit()
-    
-    return {"message": "Order created successfully", "order_id": new_order.id}
+    try:
+        session.commit()
+        session.refresh(new_order)
+        return {"message": "Order created successfully", "order_id": new_order.id}
+    except Exception as e:
+        session.rollback()
+        print(f"Order commit error: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
 
 @app.get("/api/orders")
 def get_orders(email: str, session: Session = Depends(get_session)):

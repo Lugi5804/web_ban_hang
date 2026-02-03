@@ -84,7 +84,8 @@ export default function Checkout() {
                 clearCart();
                 setStep(3);
             } else {
-                alert(t('checkout_error_create_order'));
+                const errorData = await res.json().catch(() => ({}));
+                alert(`${t('checkout_error_create_order')}: ${errorData.detail || errorData.error || 'Unknown error'}`);
             }
         } catch (err) {
             console.error("Order error:", err);

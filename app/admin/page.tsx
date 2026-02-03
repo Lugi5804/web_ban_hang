@@ -222,7 +222,7 @@ export default function AdminDashboard() {
         setUploading(true);
         try {
             const fileName = `qr-code-${Date.now()}.${file.name.split('.').pop()}`;
-            const publicUrl = await uploadFile('settings', fileName, file);
+            const publicUrl = await uploadFile('avatars', fileName, file);
             setConfig({ ...config, qr_url: publicUrl });
         } catch (err) {
             console.error("Upload error:", err);
