@@ -134,7 +134,12 @@ export default function AdminDashboard() {
         e.preventDefault();
         setLoading(true);
         const isEdit = !!editingItem;
-        const endpoint = activeTab === 'products' ? '/api/products' : '/api/news';
+        let endpoint = '';
+        if (activeTab === 'products') endpoint = '/api/products';
+        else if (activeTab === 'news') endpoint = '/api/news';
+        else if (activeTab === 'users') endpoint = '/api/users';
+        else if (activeTab === 'suppliers') endpoint = '/api/suppliers';
+
         const url = isEdit ? `${endpoint}/${editingItem.id}` : endpoint;
         const method = isEdit ? 'PUT' : 'POST';
 
@@ -150,7 +155,9 @@ export default function AdminDashboard() {
                 const refreshRes = await fetch(endpoint);
                 const newData = await refreshRes.json();
                 if (activeTab === 'products') setProducts(newData);
-                else setNews(newData);
+                else if (activeTab === 'news') setNews(newData);
+                else if (activeTab === 'users') setUsers(newData);
+                else if (activeTab === 'suppliers') setSuppliers(newData);
                 closeModal();
             } else {
                 alert("Lỗi khi lưu dữ liệu");
@@ -163,9 +170,16 @@ export default function AdminDashboard() {
     };
 
     const handleDelete = async (id: number) => {
-        if (!confirm("Bạn có chắc chắn muốn xóa không?")) return;
+        const isDelete = confirm("Bạn có chắc chắn muốn xóa không?");
+        if (!isDelete) return;
         setLoading(true);
-        const endpoint = activeTab === 'products' ? '/api/products' : '/api/news';
+
+        let endpoint = '';
+        if (activeTab === 'products') endpoint = '/api/products';
+        else if (activeTab === 'news') endpoint = '/api/news';
+        else if (activeTab === 'users') endpoint = '/api/users';
+        else if (activeTab === 'suppliers') endpoint = '/api/suppliers';
+
         try {
             const res = await fetch(`${endpoint}/${id}`, { method: 'DELETE' });
             if (res.ok) {
@@ -173,7 +187,9 @@ export default function AdminDashboard() {
                 const refreshRes = await fetch(endpoint);
                 const newData = await refreshRes.json();
                 if (activeTab === 'products') setProducts(newData);
-                else setNews(newData);
+                else if (activeTab === 'news') setNews(newData);
+                else if (activeTab === 'users') setUsers(newData);
+                else if (activeTab === 'suppliers') setSuppliers(newData);
             } else {
                 alert("Lỗi khi xóa dữ liệu");
             }
@@ -243,7 +259,12 @@ export default function AdminDashboard() {
                     <div className="bg-white dark:bg-zinc-900 rounded-3xl shadow-2xl w-full max-w-lg overflow-hidden border border-zinc-200 dark:border-zinc-800">
                         <div className="p-6 border-b border-zinc-100 dark:border-zinc-800 flex justify-between items-center">
                             <h2 className="text-xl font-black">
-                                {editingItem ? 'Cập nhật' : 'Thêm mới'} {activeTab === 'products' ? 'Sản phẩm' : 'Tin tức'}
+                                {editingItem ? 'Cập nhật' : 'Thêm mới'} {
+                                    activeTab === 'products' ? 'Sản phẩm' :
+                                        activeTab === 'news' ? 'Tin tức' :
+                                            activeTab === 'users' ? 'Thành viên' :
+                                                activeTab === 'suppliers' ? 'Nhà cung cấp' : ''
+                                }
                             </h2>
                             <button onClick={closeModal} className="text-zinc-400 hover:text-zinc-900 dark:hover:text-white">✕</button>
                         </div>
@@ -283,7 +304,7 @@ export default function AdminDashboard() {
                                         <textarea required name="description" value={formData.description || ''} onChange={handleInputChange} className="w-full p-3 rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 h-24" placeholder="Mô tả sản phẩm..."></textarea>
                                     </div>
                                 </>
-                            ) : (
+                            ) : activeTab === 'news' ? (
                                 <>
                                     <div>
                                         <label className="block text-xs font-bold uppercase text-zinc-500 mb-1">Tiêu đề</label>
@@ -304,6 +325,45 @@ export default function AdminDashboard() {
                                     <div>
                                         <label className="block text-xs font-bold uppercase text-zinc-500 mb-1">Nội dung</label>
                                         <textarea required name="content" value={formData.content || ''} onChange={handleInputChange} className="w-full p-3 rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 h-32" placeholder="Nội dung bài viết..."></textarea>
+                                    </div>
+                                </>
+                            ) : activeTab === 'users' ? (
+                                <>
+                                    <div>
+                                        <label className="block text-xs font-bold uppercase text-zinc-500 mb-1">Họ tên</label>
+                                        <input required name="full_name" value={formData.full_name || ''} onChange={handleInputChange} className="w-full p-3 rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700" placeholder="Nguyễn Văn A" />
+                                    </div>
+                                    <div>
+                                        <label className="block text-xs font-bold uppercase text-zinc-500 mb-1">Email</label>
+                                        <input required type="email" name="email" value={formData.email || ''} onChange={handleInputChange} className="w-full p-3 rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700" placeholder="email@example.com" />
+                                    </div>
+                                    {!editingItem && (
+                                        <div>
+                                            <label className="block text-xs font-bold uppercase text-zinc-500 mb-1">Mật khẩu</label>
+                                            <input required type="password" name="hashed_password" value={formData.hashed_password || ''} onChange={handleInputChange} className="w-full p-3 rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700" placeholder="******" />
+                                        </div>
+                                    )}
+                                    <div>
+                                        <label className="block text-xs font-bold uppercase text-zinc-500 mb-1">Vai trò</label>
+                                        <select name="is_admin" value={formData.is_admin ? "true" : "false"} onChange={(e) => setFormData({ ...formData, is_admin: e.target.value === "true" })} className="w-full p-3 rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700">
+                                            <option value="false">MEMBER</option>
+                                            <option value="true">ADMIN</option>
+                                        </select>
+                                    </div>
+                                </>
+                            ) : (
+                                <>
+                                    <div>
+                                        <label className="block text-xs font-bold uppercase text-zinc-500 mb-1">Tên nhà cung cấp</label>
+                                        <input required name="name" value={formData.name || ''} onChange={handleInputChange} className="w-full p-3 rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700" />
+                                    </div>
+                                    <div>
+                                        <label className="block text-xs font-bold uppercase text-zinc-500 mb-1">Logo URL</label>
+                                        <input required name="logo_url" value={formData.logo_url || ''} onChange={handleInputChange} className="w-full p-3 rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700" />
+                                    </div>
+                                    <div>
+                                        <label className="block text-xs font-bold uppercase text-zinc-500 mb-1">Website URL</label>
+                                        <input name="website_url" value={formData.website_url || ''} onChange={handleInputChange} className="w-full p-3 rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700" />
                                     </div>
                                 </>
                             )}
@@ -351,7 +411,7 @@ export default function AdminDashboard() {
                         <h1 className="text-4xl font-black mb-2">{tabs.find(t => t.id === activeTab)?.label}</h1>
                         <p className="text-zinc-500 text-sm">Quản lý nội dung hệ thống</p>
                     </div>
-                    {(activeTab === 'products' || activeTab === 'news' || activeTab === 'suppliers') && (
+                    {(activeTab === 'products' || activeTab === 'news' || activeTab === 'suppliers' || activeTab === 'users') && (
                         <button onClick={() => openModal()} className="px-6 py-3 bg-blue-600 text-white rounded-2xl font-black flex items-center gap-2 shadow-xl shadow-blue-200 dark:shadow-none hover:bg-blue-700 transition">
                             <Plus size={20} /> Thêm mới
                         </button>
@@ -468,6 +528,7 @@ export default function AdminDashboard() {
                                             <th className="px-8 py-4 text-left text-xs font-black uppercase text-zinc-500 tracking-wider">Họ tên</th>
                                             <th className="px-8 py-4 text-left text-xs font-black uppercase text-zinc-500 tracking-wider">Email</th>
                                             <th className="px-8 py-4 text-left text-xs font-black uppercase text-zinc-500 tracking-wider">Vai trò</th>
+                                            <th className="px-8 py-4 text-right text-xs font-black uppercase text-zinc-500 tracking-wider">Thao tác</th>
                                         </tr>
                                     </thead>
                                     <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
@@ -483,6 +544,10 @@ export default function AdminDashboard() {
                                                     )}>
                                                         {user.is_admin ? 'ADMIN' : 'MEMBER'}
                                                     </span>
+                                                </td>
+                                                <td className="px-8 py-6 text-right space-x-2">
+                                                    <button onClick={() => openModal(user)} className="p-2 text-zinc-400 hover:text-blue-600 transition-colors"><Edit2 size={16} /></button>
+                                                    <button onClick={() => handleDelete(user.id)} className="p-2 text-zinc-400 hover:text-red-500 transition-colors"><Trash2 size={16} /></button>
                                                 </td>
                                             </tr>
                                         ))}

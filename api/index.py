@@ -10,17 +10,17 @@ from pydantic import BaseModel
 # Fix import paths for Vercel vs Local
 try:
     from .database import get_session, create_db_and_tables, engine
-    from .models import Product, News, Category, SiteConfig, Supplier, User
+    from .models import Product, News, Category, SiteConfig, Supplier, User, Order, OrderItem
 except ImportError:
     # If Vercel runs this as top-level script, try absolute imports or different path
     try:
         from api.database import get_session, create_db_and_tables, engine
-        from api.models import Product, News, Category, SiteConfig, Supplier, User
+        from api.models import Product, News, Category, SiteConfig, Supplier, User, Order, OrderItem
     except ImportError:
         # Last resort for direct execution inside api folder
         sys.path.append(os.path.dirname(os.path.abspath(__file__)))
         from database import get_session, create_db_and_tables, engine
-        from models import Product, News, Category, SiteConfig, Supplier, User
+        from models import Product, News, Category, SiteConfig, Supplier, User, Order, OrderItem
 
 app = FastAPI()
 
@@ -291,6 +291,41 @@ def update_config(config_data: dict, session: Session = Depends(get_session)):
 @app.get("/api/users", response_model=List[User])
 def get_users(session: Session = Depends(get_session)):
     return session.exec(select(User)).all()
+
+@app.post("/api/users")
+def create_user(user_data: dict, session: Session = Depends(get_session)):
+    user = User(**user_data)
+    session.add(user)
+    session.commit()
+    session.refresh(user)
+    return user
+
+@app.put("/api/users/{user_id}")
+def update_user(user_id: int, user_data: dict, session: Session = Depends(get_session)):
+    user = session.get(User, user_id)
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found")
+    
+    user_dict = user_data.dict(exclude_unset=True)
+    if "id" in user_dict: del user_dict["id"]
+    if "hashed_password" in user_dict: del user_dict["hashed_password"] # Don't update password here
+    
+    for key, value in user_dict.items():
+        setattr(user, key, value)
+        
+    session.add(user)
+    session.commit()
+    session.refresh(user)
+    return user
+
+@app.delete("/api/users/{user_id}")
+def delete_user(user_id: int, session: Session = Depends(get_session)):
+    user = session.get(User, user_id)
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found")
+    session.delete(user)
+    session.commit()
+    return {"message": "User deleted successfully"}
 
 @app.put("/api/profile")
 def update_profile(profile_data: dict, session: Session = Depends(get_session)):
