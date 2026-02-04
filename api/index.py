@@ -50,8 +50,10 @@ def on_startup():
 
         # Seed default admin if empty
         with Session(engine) as session:
+            print("Checking if admin@admin.com exists...")
             admin = session.exec(select(User).where(User.email == "admin@admin.com")).first()
             if not admin:
+                print("Seeding default admin...")
                 from passlib.context import CryptContext
                 pwd_context = CryptContext(schemes=["pbkdf2_sha256"], deprecated="auto")
                 new_admin = User(
@@ -62,9 +64,13 @@ def on_startup():
                 )
                 session.add(new_admin)
                 session.commit()
-                print("Default admin created: admin@admin.com / admin123")
+                print("SUCCESS: Default admin created: admin@admin.com / admin123")
+            else:
+                print(f"Admin already exists: {admin.email}")
     except Exception as e:
         print(f"Startup Error: {e}")
+        import traceback
+        print(traceback.format_exc())
         pass
 
 @app.get("/api")
@@ -326,7 +332,9 @@ def update_config(config_data: dict, session: Session = Depends(get_session)):
 def get_users(session: Session = Depends(get_session)):
     import traceback
     try:
-        return session.exec(select(User)).all()
+        users = session.exec(select(User)).all()
+        print(f"Fetched {len(users)} users from database")
+        return users
     except Exception as e:
         print(f"Error fetching users: {e}")
         print(traceback.format_exc())
@@ -626,6 +634,26 @@ def chat(body: ChatMessage, session: Session = Depends(get_session)):
     except Exception as e:
         print(f"AI Error: {e}")
         return {"reply": "Xin lỗi, tôi đang gặp sự cố kết nối. Vui lòng thử lại sau."}
+
+@app.get("/api/admin/seed-admin")
+def force_seed_admin(session: Session = Depends(get_session)):
+    try:
+        admin = session.exec(select(User).where(User.email == "admin@admin.com")).first()
+        if not admin:
+            from passlib.context import CryptContext
+            pwd_context = CryptContext(schemes=["pbkdf2_sha256"], deprecated="auto")
+            new_admin = User(
+                email="admin@admin.com",
+                full_name="Administrator",
+                hashed_password=pwd_context.hash("admin123"),
+                is_admin=True
+            )
+            session.add(new_admin)
+            session.commit()
+            return {"message": "Admin seeded successfully: admin@admin.com / admin123"}
+        return {"message": "Admin already exists", "email": admin.email}
+    except Exception as e:
+        return {"error": str(e)}
 
 @app.get("/api/admin/migrate")
 def manual_migrate_api():
