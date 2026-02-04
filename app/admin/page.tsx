@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import supabase, { uploadFile } from '@/lib/supabase/client';
+import supabase from '@/lib/supabase/client';
 import {
     BarChart3, Box, Newspaper, Settings, Users,
     Plus, Search, Edit2, Trash2, ExternalLink,
@@ -242,6 +242,15 @@ export default function AdminDashboard() {
         }
     };
 
+    const fileToBase64 = (file: File): Promise<string> => {
+        return new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.readAsDataURL(file);
+            reader.onload = () => resolve(reader.result as string);
+            reader.onerror = error => reject(error);
+        });
+    };
+
     const handleQRUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
         if (!file) return;
@@ -251,20 +260,19 @@ export default function AdminDashboard() {
             alert("Vui lòng chọn tệp hình ảnh");
             return;
         }
-        if (file.size > 5 * 1024 * 1024) {
-            alert("Ảnh quá lớn! Vui lòng chọn ảnh < 5MB");
+        if (file.size > 500 * 1024) { // 500KB is plenty for a QR code
+            alert("Ảnh quá lớn! Vui lòng chọn ảnh < 500KB để lưu vào hệ thống.");
             return;
         }
 
         setUploading(true);
         try {
-            const fileName = `qr-code-${Date.now()}.${file.name.split('.').pop()}`;
-            const publicUrl = await uploadFile('product-images', fileName, file);
-            setConfig({ ...config, qr_url: publicUrl });
-            alert("Đã tải ảnh lên thành công. Đừng quên nhấn 'Lưu cài đặt' ở phía dưới!");
+            const base64Data = await fileToBase64(file);
+            setConfig({ ...config, qr_url: base64Data });
+            alert("Đã tải ảnh mã QR lên! Đừng quên nhấn 'Lưu cài đặt' ở phía dưới!");
         } catch (err: any) {
             console.error("Upload error:", err);
-            alert(`Lỗi khi tải mã QR: ${err.message}. Đảm bảo bucket 'product-images' tồn tại trong Supabase Storage và đã được đặt ở chế độ Public.`);
+            alert(`Lỗi khi xử lý mã QR: ${err.message}`);
         } finally {
             setUploading(false);
         }
@@ -278,20 +286,19 @@ export default function AdminDashboard() {
             alert("Vui lòng chọn tệp hình ảnh");
             return;
         }
-        if (file.size > 5 * 1024 * 1024) {
-            alert("Ảnh quá lớn! Vui lòng chọn ảnh < 5MB");
+        if (file.size > 800 * 1024) { // 800KB limit for product photos
+            alert("Ảnh sản phẩm quá lớn! Vui lòng chọn ảnh < 800KB.");
             return;
         }
 
         setUploading(true);
         try {
-            const fileName = `product-${Date.now()}.${file.name.split('.').pop()}`;
-            const publicUrl = await uploadFile('product-images', fileName, file);
-            setFormData({ ...formData, image_url: publicUrl });
+            const base64Data = await fileToBase64(file);
+            setFormData({ ...formData, image_url: base64Data });
             alert("Đã tải ảnh sản phẩm lên!");
         } catch (err: any) {
             console.error("Upload error:", err);
-            alert(`Lỗi khi tải ảnh: ${err.message}`);
+            alert(`Lỗi khi xử lý ảnh: ${err.message}`);
         } finally {
             setUploading(false);
         }

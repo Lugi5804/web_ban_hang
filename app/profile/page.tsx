@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Package, User, Mail, Calendar, ChevronRight, ShoppingBag, Plus } from 'lucide-react';
-import supabase, { uploadFile } from '@/lib/supabase/client';
+import supabase from '@/lib/supabase/client';
 import { useTranslation } from 'react-i18next';
 import Link from 'next/link';
 
@@ -61,6 +61,15 @@ export default function ProfilePage() {
         loadData();
     }, []);
 
+    const fileToBase64 = (file: File): Promise<string> => {
+        return new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.readAsDataURL(file);
+            reader.onload = () => resolve(reader.result as string);
+            reader.onerror = error => reject(error);
+        });
+    };
+
     const handleAvatarUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
         if (!file || !user) return;
@@ -70,25 +79,26 @@ export default function ProfilePage() {
             alert("Vui lòng chọn tệp hình ảnh (jpg, png, webp, ...)");
             return;
         }
-        if (file.size > 5 * 1024 * 1024) { // 5MB limit
-            alert("Dung lượng ảnh quá lớn! Vui lòng chọn ảnh dưới 5MB.");
+        if (file.size > 1 * 1024 * 1024) { // 1MB limit for Base64 storage
+            alert("Dung lượng ảnh quá lớn! Vui lòng chọn ảnh dưới 1MB để đảm bảo hệ thống hoạt động ổn định.");
             return;
         }
 
         setUploading(true);
         try {
-            const fileName = `avatar-${user.id}-${Date.now()}.${file.name.split('.').pop()}`;
-            const publicUrl = await uploadFile('product-images', fileName, file);
+            const base64Data = await fileToBase64(file);
+            setProfile(prev => prev ? ({ ...prev, avatar_url: base64Data }) : null);
 
-            setProfile(prev => prev ? ({ ...prev, avatar_url: publicUrl }) : null);
             await fetch('/api/profile', {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ email: user.email, avatar_url: publicUrl })
+                body: JSON.stringify({ email: user.email, avatar_url: base64Data })
             });
+
+            alert("Đã cập nhật ảnh đại diện!");
         } catch (err: any) {
             console.error("Upload error:", err);
-            alert(`Lỗi khi tải ảnh lên: ${err.message}. Đảm bảo bucket 'product-images' tồn tại trong Supabase Storage và được đặt ở chế độ Public.`);
+            alert(`Lỗi khi xử lý ảnh: ${err.message}`);
         } finally {
             setUploading(false);
         }
