@@ -703,14 +703,36 @@ def manual_migrate_api():
     except Exception as e:
         return {"error": str(e)}
 
+@app.get("/api/admin/debug-db")
+def debug_db(session: Session = Depends(get_session)):
+    from sqlalchemy import text
+    try:
+        # List all tables in public schema
+        tables = session.exec(text("SELECT table_name FROM information_schema.tables WHERE table_schema = 'public'")).all()
+        return {
+            "tables": [t[0] for t in tables],
+            "database": str(engine.url.database),
+            "host": engine.url.host
+        }
+    except Exception as e:
+        return {"error": str(e)}
+
 @app.get("/api/admin/debug-users")
 def debug_users(session: Session = Depends(get_session)):
     from sqlalchemy import text
     try:
-        # Check table existence and columns
-        res = session.exec(text("SELECT column_name FROM information_schema.columns WHERE table_name = 'user'")).all()
-        return {"columns": [r[0] for r in res], "sample": session.exec(text("SELECT * FROM \"user\" LIMIT 1")).all()}
+        # Check 'user' vs 'users'
+        res_user = session.exec(text("SELECT column_name FROM information_schema.columns WHERE table_name = 'user'")).all()
+        res_users = session.exec(text("SELECT column_name FROM information_schema.columns WHERE table_name = 'users'")).all()
+        
+        return {
+            "columns_user": [r[0] for r in res_user],
+            "columns_users": [r[0] for r in res_users],
+            "sample_user": session.exec(text("SELECT * FROM \"user\" LIMIT 1")).all() if res_user else [],
+            "sample_users": session.exec(text("SELECT * FROM \"users\" LIMIT 1")).all() if res_users else []
+        }
     except Exception as e:
         return {"error": str(e)}
+
 
 
