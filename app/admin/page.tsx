@@ -14,6 +14,18 @@ function cn(...inputs: ClassValue[]) {
     return twMerge(clsx(inputs));
 }
 
+const getDirectDriveLink = (url: string) => {
+    if (!url) return url;
+    if (url.includes('drive.google.com')) {
+        const match = url.match(/\/d\/([a-zA-Z0-9_-]+)/);
+        if (match && match[1]) {
+            return `https://drive.google.com/uc?id=${match[1]}`;
+        }
+    }
+    return url;
+};
+
+
 interface Product {
     id: number;
     name: string;
@@ -454,9 +466,19 @@ export default function AdminDashboard() {
                                         </tr>
                                     </thead>
                                     <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
-                                        {products.map((product) => (
+                                        {products.map((product: any) => (
                                             <tr key={product.id} className="hover:bg-zinc-50/50 dark:hover:bg-zinc-800/30 transition-colors">
-                                                <td className="px-8 py-6 font-bold">{product.name}</td>
+                                                <td className="px-8 py-6">
+                                                    <div className="flex items-center gap-4">
+                                                        <img
+                                                            src={getDirectDriveLink(product.image_url)}
+                                                            alt={product.name}
+                                                            className="w-12 h-12 object-cover rounded-lg border bg-zinc-50"
+                                                            onError={(e) => (e.currentTarget.src = 'https://placehold.co/100x100?text=No+Image')}
+                                                        />
+                                                        <span className="font-bold">{product.name}</span>
+                                                    </div>
+                                                </td>
                                                 <td className="px-8 py-6 text-blue-600 font-bold">{product.price.toLocaleString()}đ</td>
                                                 <td className="px-8 py-6">{product.stock}</td>
                                                 <td className="px-8 py-6 text-right space-x-2">

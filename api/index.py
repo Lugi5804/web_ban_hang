@@ -34,21 +34,50 @@ def on_startup():
         
         # Robust Migration: Use direct connection to avoid session/transaction issues
         with engine.connect() as conn:
-            # Add phone to user
-            try:
-                conn.execute(text("ALTER TABLE \"user\" ADD COLUMN IF NOT EXISTS phone VARCHAR"))
-                conn.commit()
-                print("Migration: Added phone to user table (if not exists)")
-            except Exception as e:
-                print(f"Migration Error (user): {e}")
+            # Table Renaming Migration Plan:
+            # user -> users
+            # order -> orders
+            # orderitem -> order_items
+            # category -> categories
+            # product -> products
+            # news -> news (stays same but ensure __tablename__ is set)
+            # siteconfig -> site_config
+            # supplier -> suppliers
 
-            # Add phone to order
-            try:
-                conn.execute(text("ALTER TABLE \"order\" ADD COLUMN IF NOT EXISTS phone VARCHAR"))
-                conn.commit()
-                print("Migration: Added phone to order table (if not exists)")
-            except Exception as e:
-                print(f"Migration Error (order): {e}")
+            to_migrate = [
+                ("user", "users"),
+                ("order", "orders"),
+                ("orderitem", "order_items"),
+                ("category", "categories"),
+                ("product", "products"),
+                ("siteconfig", "site_config"),
+                ("supplier", "suppliers")
+            ]
+
+            for old, new in to_migrate:
+                try:
+                    # Check if old exists and new is empty
+                    old_exists = conn.execute(text(f"SELECT EXISTS (SELECT FROM information_schema.tables WHERE table_name = '{old}')")).scalar()
+                    if old_exists:
+                        print(f"Found legacy '{old}' table. Checking for migration to '{new}'...")
+                        new_count = conn.execute(text(f"SELECT count(*) FROM \"{new}\"")).scalar()
+                        old_count = conn.execute(text(f"SELECT count(*) FROM \"{old}\"")).scalar()
+                        if new_count == 0 and old_count > 0:
+                            print(f"Migrating {old_count} records from {old} to {new}...")
+                            conn.execute(text(f"INSERT INTO \"{new}\" SELECT * FROM \"{old}\""))
+                            conn.commit()
+                            print(f"Migration: {old} -> {new} SUCCESS")
+                except Exception as e:
+                    print(f"Migration Error ({old}->{new}): {e}")
+
+            # Ensure phone column on users and orders
+            for table in ["users", "orders"]:
+                try:
+                    conn.execute(text(f"ALTER TABLE \"{table}\" ADD COLUMN IF NOT EXISTS phone VARCHAR"))
+                    conn.commit()
+                except Exception as e:
+                    print(f"Field Migration Error ({table}): {e}")
+
 
         # Seed default admin if empty
         with Session(engine) as session:
@@ -550,10 +579,15 @@ def create_order(order_data: OrderCreate, session: Session = Depends(get_session
             status="pending"
         )
         print("Order object initialized successfully")
-        # Check if user exists in database to link user_id
+        # Check if user exists in database to link user_id and sync profile
         user = session.exec(select(User).where(User.email == order_data.user_email)).first()
         if user:
             new_order.user_id = user.id
+            # Sync profile data from order
+            user.phone = order_data.phone or user.phone
+            user.billing_address = order_data.address or user.billing_address
+            session.add(user)
+            print(f"Synced profile for {user.email}")
             
         session.add(new_order)
         session.flush() # Get the ID
@@ -651,7 +685,7 @@ def force_seed_admin(session: Session = Depends(get_session)):
         from passlib.context import CryptContext
         pwd_context = CryptContext(schemes=["pbkdf2_sha256"], deprecated="auto")
         
-        # Check if already exists
+        # Check if already exists in 'users'
         admin = session.exec(select(User).where(User.email == "admin@admin.com")).first()
         if admin:
             return {"message": "Admin already exists", "user": {"email": admin.email, "id": admin.id}}
@@ -686,22 +720,26 @@ def manual_migrate_api():
     results = {}
     try:
         with engine.connect() as conn:
+            # Ensure essential columns
+            for table in ["users", "orders"]:
+                try:
+                    conn.execute(text(f"ALTER TABLE \"{table}\" ADD COLUMN IF NOT EXISTS phone VARCHAR"))
+                    conn.commit()
+                    results[table] = "Success"
+                except Exception as e:
+                    results[table] = str(e)
+            
+            # Add billing_address to users
             try:
-                conn.execute(text("ALTER TABLE \"user\" ADD COLUMN IF NOT EXISTS phone VARCHAR"))
+                conn.execute(text("ALTER TABLE \"users\" ADD COLUMN IF NOT EXISTS billing_address VARCHAR"))
                 conn.commit()
-                results["user"] = "Success"
+                results["users_billing"] = "Success"
             except Exception as e:
-                results["user"] = str(e)
-
-            try:
-                conn.execute(text("ALTER TABLE \"order\" ADD COLUMN IF NOT EXISTS phone VARCHAR"))
-                conn.commit()
-                results["order"] = "Success"
-            except Exception as e:
-                results["order"] = str(e)
+                results["users_billing"] = str(e)
         return results
     except Exception as e:
         return {"error": str(e)}
+
 
 @app.get("/api/admin/debug-db")
 def debug_db(session: Session = Depends(get_session)):
@@ -721,18 +759,17 @@ def debug_db(session: Session = Depends(get_session)):
 def debug_users(session: Session = Depends(get_session)):
     from sqlalchemy import text
     try:
-        # Check 'user' vs 'users'
-        res_user = session.exec(text("SELECT column_name FROM information_schema.columns WHERE table_name = 'user'")).all()
+        # Check 'users' table specifically
         res_users = session.exec(text("SELECT column_name FROM information_schema.columns WHERE table_name = 'users'")).all()
         
         return {
-            "columns_user": [r[0] for r in res_user],
-            "columns_users": [r[0] for r in res_users],
-            "sample_user": session.exec(text("SELECT * FROM \"user\" LIMIT 1")).all() if res_user else [],
-            "sample_users": session.exec(text("SELECT * FROM \"users\" LIMIT 1")).all() if res_users else []
+            "columns": [r[0] for r in res_users],
+            "sample": session.exec(text("SELECT * FROM \"users\" LIMIT 5")).all() if res_users else [],
+            "message": "Showing data from 'users' table (plural)"
         }
     except Exception as e:
         return {"error": str(e)}
+
 
 
 
