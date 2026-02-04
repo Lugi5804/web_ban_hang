@@ -26,8 +26,30 @@ app = FastAPI()
 
 @app.on_event("startup")
 def on_startup():
+    from sqlalchemy import text
     try:
         create_db_and_tables()
+        
+        # Migration: Add phone column if missing
+        with Session(engine) as session:
+            # Check user table
+            try:
+                session.exec(text("SELECT phone FROM user LIMIT 1"))
+            except Exception:
+                session.rollback()
+                print("Adding phone column to user table")
+                session.exec(text("ALTER TABLE \"user\" ADD COLUMN phone VARCHAR"))
+                session.commit()
+            
+            # Check order table
+            try:
+                session.exec(text("SELECT phone FROM \"order\" LIMIT 1"))
+            except Exception:
+                session.rollback()
+                print("Adding phone column to order table")
+                session.exec(text("ALTER TABLE \"order\" ADD COLUMN phone VARCHAR"))
+                session.commit()
+
         # Seed default admin if empty
         with Session(engine) as session:
             admin = session.exec(select(User).where(User.email == "admin@admin.com")).first()

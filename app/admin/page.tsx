@@ -223,7 +223,7 @@ export default function AdminDashboard() {
         setUploading(true);
         try {
             const fileName = `qr-code-${Date.now()}.${file.name.split('.').pop()}`;
-            const publicUrl = await uploadFile('avatars', fileName, file);
+            const publicUrl = await uploadFile('images', fileName, file);
             setConfig({ ...config, qr_url: publicUrl });
         } catch (err: any) {
             console.error("Upload error:", err);
@@ -337,6 +337,10 @@ export default function AdminDashboard() {
                                     <div>
                                         <label className="block text-xs font-bold uppercase text-zinc-500 mb-1">Email</label>
                                         <input required type="email" name="email" value={formData.email || ''} onChange={handleInputChange} className="w-full p-3 rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700" placeholder="email@example.com" />
+                                    </div>
+                                    <div>
+                                        <label className="block text-xs font-bold uppercase text-zinc-500 mb-1">Số điện thoại</label>
+                                        <input name="phone" value={formData.phone || ''} onChange={handleInputChange} className="w-full p-3 rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700" placeholder="090..." />
                                     </div>
                                     {!editingItem && (
                                         <div>
