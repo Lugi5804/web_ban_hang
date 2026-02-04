@@ -30,25 +30,23 @@ def on_startup():
     try:
         create_db_and_tables()
         
-        # Migration: Add phone column if missing
-        with Session(engine) as session:
-            # Check user table
+        # Robust Migration: Use direct connection to avoid session/transaction issues
+        with engine.connect() as conn:
+            # Add phone to user
             try:
-                session.exec(text("SELECT phone FROM user LIMIT 1"))
-            except Exception:
-                session.rollback()
-                print("Adding phone column to user table")
-                session.exec(text("ALTER TABLE \"user\" ADD COLUMN phone VARCHAR"))
-                session.commit()
-            
-            # Check order table
+                conn.execute(text("ALTER TABLE \"user\" ADD COLUMN IF NOT EXISTS phone VARCHAR"))
+                conn.commit()
+                print("Migration: Added phone to user table (if not exists)")
+            except Exception as e:
+                print(f"Migration Error (user): {e}")
+
+            # Add phone to order
             try:
-                session.exec(text("SELECT phone FROM \"order\" LIMIT 1"))
-            except Exception:
-                session.rollback()
-                print("Adding phone column to order table")
-                session.exec(text("ALTER TABLE \"order\" ADD COLUMN phone VARCHAR"))
-                session.commit()
+                conn.execute(text("ALTER TABLE \"order\" ADD COLUMN IF NOT EXISTS phone VARCHAR"))
+                conn.commit()
+                print("Migration: Added phone to order table (if not exists)")
+            except Exception as e:
+                print(f"Migration Error (order): {e}")
 
         # Seed default admin if empty
         with Session(engine) as session:
@@ -67,7 +65,6 @@ def on_startup():
                 print("Default admin created: admin@admin.com / admin123")
     except Exception as e:
         print(f"Startup Error: {e}")
-        # preventing app crash so we can see the error in /api/seed
         pass
 
 @app.get("/api")
@@ -327,7 +324,13 @@ def update_config(config_data: dict, session: Session = Depends(get_session)):
 # --- Users ---
 @app.get("/api/users", response_model=List[User])
 def get_users(session: Session = Depends(get_session)):
-    return session.exec(select(User)).all()
+    import traceback
+    try:
+        return session.exec(select(User)).all()
+    except Exception as e:
+        print(f"Error fetching users: {e}")
+        print(traceback.format_exc())
+        raise HTTPException(status_code=500, detail=f"Database error: {str(e)}")
 
 @app.post("/api/users")
 def create_user(user_data: dict, session: Session = Depends(get_session)):
@@ -623,4 +626,38 @@ def chat(body: ChatMessage, session: Session = Depends(get_session)):
     except Exception as e:
         print(f"AI Error: {e}")
         return {"reply": "Xin lỗi, tôi đang gặp sự cố kết nối. Vui lòng thử lại sau."}
+
+@app.get("/api/admin/migrate")
+def manual_migrate_api():
+    from sqlalchemy import text
+    results = {}
+    try:
+        with engine.connect() as conn:
+            try:
+                conn.execute(text("ALTER TABLE \"user\" ADD COLUMN IF NOT EXISTS phone VARCHAR"))
+                conn.commit()
+                results["user"] = "Success"
+            except Exception as e:
+                results["user"] = str(e)
+
+            try:
+                conn.execute(text("ALTER TABLE \"order\" ADD COLUMN IF NOT EXISTS phone VARCHAR"))
+                conn.commit()
+                results["order"] = "Success"
+            except Exception as e:
+                results["order"] = str(e)
+        return results
+    except Exception as e:
+        return {"error": str(e)}
+
+@app.get("/api/admin/debug-users")
+def debug_users(session: Session = Depends(get_session)):
+    from sqlalchemy import text
+    try:
+        # Check table existence and columns
+        res = session.exec(text("SELECT column_name FROM information_schema.columns WHERE table_name = 'user'")).all()
+        return {"columns": [r[0] for r in res], "sample": session.exec(text("SELECT * FROM \"user\" LIMIT 1")).all()}
+    except Exception as e:
+        return {"error": str(e)}
+
 

@@ -1,0 +1,582 @@
+﻿Manual Migrate DB: db.bxpabqlxgcyrrtygbsng.supabase.co:5432/postgres
+python : Traceback 
+(most recent call 
+last):
+At line:1 char:1
++ python scripts/manu
+al_migrate.py > 
+migrate_out.txt 2>&1
++ ~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~
+    + CategoryInfo   
+           : NotSpe  
+  cified: (Traceba   
+ ck (most recent     
+call last)::Stri    
+ng) [], RemoteEx    
+ception
+    + FullyQualified 
+   ErrorId : Native  
+  CommandError
+ 
+  File "C:\Users\lugi
+5\AppData\Local\Packa
+ges\PythonSoftwareFou
+ndation.Python.3.12_q
+bz5n2kfra8p0\LocalCac
+he\local-packages\Pyt
+hon312\site-packages\
+sqlalchemy\engine\bas
+e.py", line 143, in 
+__init__
+    self._dbapi_conne
+ction = engine.raw_co
+nnection()
+                     
+        ^^^^^^^^^^^^^
+^^^^^^^^^^
+  File "C:\Users\lugi
+5\AppData\Local\Packa
+ges\PythonSoftwareFou
+ndation.Python.3.12_q
+bz5n2kfra8p0\LocalCac
+he\local-packages\Pyt
+hon312\site-packages\
+sqlalchemy\engine\bas
+e.py", line 3309, in 
+raw_connection
+    return 
+self.pool.connect()
+           
+^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\lugi
+5\AppData\Local\Packa
+ges\PythonSoftwareFou
+ndation.Python.3.12_q
+bz5n2kfra8p0\LocalCac
+he\local-packages\Pyt
+hon312\site-packages\
+sqlalchemy\pool\base.
+py", line 447, in 
+connect
+    return _Connectio
+nFairy._checkout(self
+)
+           ^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^
+^
+  File "C:\Users\lugi
+5\AppData\Local\Packa
+ges\PythonSoftwareFou
+ndation.Python.3.12_q
+bz5n2kfra8p0\LocalCac
+he\local-packages\Pyt
+hon312\site-packages\
+sqlalchemy\pool\base.
+py", line 1264, in 
+_checkout
+    fairy = _Connecti
+onRecord.checkout(poo
+l)
+            ^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^
+^^
+  File "C:\Users\lugi
+5\AppData\Local\Packa
+ges\PythonSoftwareFou
+ndation.Python.3.12_q
+bz5n2kfra8p0\LocalCac
+he\local-packages\Pyt
+hon312\site-packages\
+sqlalchemy\pool\base.
+py", line 711, in 
+checkout
+    rec = 
+pool._do_get()
+          
+^^^^^^^^^^^^^^
+  File "C:\Users\lugi
+5\AppData\Local\Packa
+ges\PythonSoftwareFou
+ndation.Python.3.12_q
+bz5n2kfra8p0\LocalCac
+he\local-packages\Pyt
+hon312\site-packages\
+sqlalchemy\pool\impl.
+py", line 177, in 
+_do_get
+    with 
+util.safe_reraise():
+         
+^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\lugi
+5\AppData\Local\Packa
+ges\PythonSoftwareFou
+ndation.Python.3.12_q
+bz5n2kfra8p0\LocalCac
+he\local-packages\Pyt
+hon312\site-packages\
+sqlalchemy\util\langh
+elpers.py", line 
+224, in __exit__
+    raise exc_value.w
+ith_traceback(exc_tb)
+  File "C:\Users\lugi
+5\AppData\Local\Packa
+ges\PythonSoftwareFou
+ndation.Python.3.12_q
+bz5n2kfra8p0\LocalCac
+he\local-packages\Pyt
+hon312\site-packages\
+sqlalchemy\pool\impl.
+py", line 175, in 
+_do_get
+    return self._crea
+te_connection()
+           ^^^^^^^^^^
+^^^^^^^^^^^^^^^
+  File "C:\Users\lugi
+5\AppData\Local\Packa
+ges\PythonSoftwareFou
+ndation.Python.3.12_q
+bz5n2kfra8p0\LocalCac
+he\local-packages\Pyt
+hon312\site-packages\
+sqlalchemy\pool\base.
+py", line 388, in 
+_create_connection
+    return _Connectio
+nRecord(self)
+           ^^^^^^^^^^
+^^^^^^^^^^^^^
+  File "C:\Users\lugi
+5\AppData\Local\Packa
+ges\PythonSoftwareFou
+ndation.Python.3.12_q
+bz5n2kfra8p0\LocalCac
+he\local-packages\Pyt
+hon312\site-packages\
+sqlalchemy\pool\base.
+py", line 673, in 
+__init__
+    self.__connect()
+  File "C:\Users\lugi
+5\AppData\Local\Packa
+ges\PythonSoftwareFou
+ndation.Python.3.12_q
+bz5n2kfra8p0\LocalCac
+he\local-packages\Pyt
+hon312\site-packages\
+sqlalchemy\pool\base.
+py", line 899, in 
+__connect
+    with 
+util.safe_reraise():
+         
+^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\lugi
+5\AppData\Local\Packa
+ges\PythonSoftwareFou
+ndation.Python.3.12_q
+bz5n2kfra8p0\LocalCac
+he\local-packages\Pyt
+hon312\site-packages\
+sqlalchemy\util\langh
+elpers.py", line 
+224, in __exit__
+    raise exc_value.w
+ith_traceback(exc_tb)
+  File "C:\Users\lugi
+5\AppData\Local\Packa
+ges\PythonSoftwareFou
+ndation.Python.3.12_q
+bz5n2kfra8p0\LocalCac
+he\local-packages\Pyt
+hon312\site-packages\
+sqlalchemy\pool\base.
+py", line 895, in 
+__connect
+    self.dbapi_connec
+tion = connection = p
+ool._invoke_creator(s
+elf)
+                     
+                    ^
+^^^^^^^^^^^^^^^^^^^^^
+^^^^
+  File "C:\Users\lugi
+5\AppData\Local\Packa
+ges\PythonSoftwareFou
+ndation.Python.3.12_q
+bz5n2kfra8p0\LocalCac
+he\local-packages\Pyt
+hon312\site-packages\
+sqlalchemy\engine\cre
+ate.py", line 661, 
+in connect
+    return dialect.co
+nnect(*cargs, 
+**cparams)
+           ^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^
+^^^
+  File "C:\Users\lugi
+5\AppData\Local\Packa
+ges\PythonSoftwareFou
+ndation.Python.3.12_q
+bz5n2kfra8p0\LocalCac
+he\local-packages\Pyt
+hon312\site-packages\
+sqlalchemy\engine\def
+ault.py", line 630, 
+in connect
+    return self.loade
+d_dbapi.connect(*carg
+s, **cparams)  # 
+type: ignore[no-any-r
+eturn]  # NOQA: E501
+           ^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^
+  File "C:\Users\lugi
+5\AppData\Local\Packa
+ges\PythonSoftwareFou
+ndation.Python.3.12_q
+bz5n2kfra8p0\LocalCac
+he\local-packages\Pyt
+hon312\site-packages\
+psycopg2\__init__.py"
+, line 135, in 
+connect
+    conn = 
+_connect(dsn, connect
+ion_factory=connectio
+n_factory, **kwasync)
+           ^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^
+psycopg2.OperationalE
+rror: could not 
+translate host name "
+db.bxpabqlxgcyrrtygbs
+ng.supabase.co" to 
+address: Name or 
+service not known
+
+
+The above exception 
+was the direct cause 
+of the following 
+exception:
+
+Traceback (most 
+recent call last):
+  File "L:\antigyti\w
+eb-thietbidien\script
+s\manual_migrate.py",
+ line 42, in <module>
+    manual_migrate()
+  File "L:\antigyti\w
+eb-thietbidien\script
+s\manual_migrate.py",
+ line 22, in 
+manual_migrate
+    with 
+engine.connect() as 
+conn:
+         
+^^^^^^^^^^^^^^^^
+  File "C:\Users\lugi
+5\AppData\Local\Packa
+ges\PythonSoftwareFou
+ndation.Python.3.12_q
+bz5n2kfra8p0\LocalCac
+he\local-packages\Pyt
+hon312\site-packages\
+sqlalchemy\engine\bas
+e.py", line 3285, in 
+connect
+    return self._conn
+ection_cls(self)
+           ^^^^^^^^^^
+^^^^^^^^^^^^^^^^
+  File "C:\Users\lugi
+5\AppData\Local\Packa
+ges\PythonSoftwareFou
+ndation.Python.3.12_q
+bz5n2kfra8p0\LocalCac
+he\local-packages\Pyt
+hon312\site-packages\
+sqlalchemy\engine\bas
+e.py", line 145, in 
+__init__
+    Connection._handl
+e_dbapi_exception_noc
+onnection(
+  File "C:\Users\lugi
+5\AppData\Local\Packa
+ges\PythonSoftwareFou
+ndation.Python.3.12_q
+bz5n2kfra8p0\LocalCac
+he\local-packages\Pyt
+hon312\site-packages\
+sqlalchemy\engine\bas
+e.py", line 2448, in 
+_handle_dbapi_excepti
+on_noconnection
+    raise sqlalchemy_
+exception.with_traceb
+ack(exc_info[2]) 
+from e
+  File "C:\Users\lugi
+5\AppData\Local\Packa
+ges\PythonSoftwareFou
+ndation.Python.3.12_q
+bz5n2kfra8p0\LocalCac
+he\local-packages\Pyt
+hon312\site-packages\
+sqlalchemy\engine\bas
+e.py", line 143, in 
+__init__
+    self._dbapi_conne
+ction = engine.raw_co
+nnection()
+                     
+        ^^^^^^^^^^^^^
+^^^^^^^^^^
+  File "C:\Users\lugi
+5\AppData\Local\Packa
+ges\PythonSoftwareFou
+ndation.Python.3.12_q
+bz5n2kfra8p0\LocalCac
+he\local-packages\Pyt
+hon312\site-packages\
+sqlalchemy\engine\bas
+e.py", line 3309, in 
+raw_connection
+    return 
+self.pool.connect()
+           
+^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\lugi
+5\AppData\Local\Packa
+ges\PythonSoftwareFou
+ndation.Python.3.12_q
+bz5n2kfra8p0\LocalCac
+he\local-packages\Pyt
+hon312\site-packages\
+sqlalchemy\pool\base.
+py", line 447, in 
+connect
+    return _Connectio
+nFairy._checkout(self
+)
+           ^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^
+^
+  File "C:\Users\lugi
+5\AppData\Local\Packa
+ges\PythonSoftwareFou
+ndation.Python.3.12_q
+bz5n2kfra8p0\LocalCac
+he\local-packages\Pyt
+hon312\site-packages\
+sqlalchemy\pool\base.
+py", line 1264, in 
+_checkout
+    fairy = _Connecti
+onRecord.checkout(poo
+l)
+            ^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^
+^^
+  File "C:\Users\lugi
+5\AppData\Local\Packa
+ges\PythonSoftwareFou
+ndation.Python.3.12_q
+bz5n2kfra8p0\LocalCac
+he\local-packages\Pyt
+hon312\site-packages\
+sqlalchemy\pool\base.
+py", line 711, in 
+checkout
+    rec = 
+pool._do_get()
+          
+^^^^^^^^^^^^^^
+  File "C:\Users\lugi
+5\AppData\Local\Packa
+ges\PythonSoftwareFou
+ndation.Python.3.12_q
+bz5n2kfra8p0\LocalCac
+he\local-packages\Pyt
+hon312\site-packages\
+sqlalchemy\pool\impl.
+py", line 177, in 
+_do_get
+    with 
+util.safe_reraise():
+         
+^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\lugi
+5\AppData\Local\Packa
+ges\PythonSoftwareFou
+ndation.Python.3.12_q
+bz5n2kfra8p0\LocalCac
+he\local-packages\Pyt
+hon312\site-packages\
+sqlalchemy\util\langh
+elpers.py", line 
+224, in __exit__
+    raise exc_value.w
+ith_traceback(exc_tb)
+  File "C:\Users\lugi
+5\AppData\Local\Packa
+ges\PythonSoftwareFou
+ndation.Python.3.12_q
+bz5n2kfra8p0\LocalCac
+he\local-packages\Pyt
+hon312\site-packages\
+sqlalchemy\pool\impl.
+py", line 175, in 
+_do_get
+    return self._crea
+te_connection()
+           ^^^^^^^^^^
+^^^^^^^^^^^^^^^
+  File "C:\Users\lugi
+5\AppData\Local\Packa
+ges\PythonSoftwareFou
+ndation.Python.3.12_q
+bz5n2kfra8p0\LocalCac
+he\local-packages\Pyt
+hon312\site-packages\
+sqlalchemy\pool\base.
+py", line 388, in 
+_create_connection
+    return _Connectio
+nRecord(self)
+           ^^^^^^^^^^
+^^^^^^^^^^^^^
+  File "C:\Users\lugi
+5\AppData\Local\Packa
+ges\PythonSoftwareFou
+ndation.Python.3.12_q
+bz5n2kfra8p0\LocalCac
+he\local-packages\Pyt
+hon312\site-packages\
+sqlalchemy\pool\base.
+py", line 673, in 
+__init__
+    self.__connect()
+  File "C:\Users\lugi
+5\AppData\Local\Packa
+ges\PythonSoftwareFou
+ndation.Python.3.12_q
+bz5n2kfra8p0\LocalCac
+he\local-packages\Pyt
+hon312\site-packages\
+sqlalchemy\pool\base.
+py", line 899, in 
+__connect
+    with 
+util.safe_reraise():
+         
+^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\lugi
+5\AppData\Local\Packa
+ges\PythonSoftwareFou
+ndation.Python.3.12_q
+bz5n2kfra8p0\LocalCac
+he\local-packages\Pyt
+hon312\site-packages\
+sqlalchemy\util\langh
+elpers.py", line 
+224, in __exit__
+    raise exc_value.w
+ith_traceback(exc_tb)
+  File "C:\Users\lugi
+5\AppData\Local\Packa
+ges\PythonSoftwareFou
+ndation.Python.3.12_q
+bz5n2kfra8p0\LocalCac
+he\local-packages\Pyt
+hon312\site-packages\
+sqlalchemy\pool\base.
+py", line 895, in 
+__connect
+    self.dbapi_connec
+tion = connection = p
+ool._invoke_creator(s
+elf)
+                     
+                    ^
+^^^^^^^^^^^^^^^^^^^^^
+^^^^
+  File "C:\Users\lugi
+5\AppData\Local\Packa
+ges\PythonSoftwareFou
+ndation.Python.3.12_q
+bz5n2kfra8p0\LocalCac
+he\local-packages\Pyt
+hon312\site-packages\
+sqlalchemy\engine\cre
+ate.py", line 661, 
+in connect
+    return dialect.co
+nnect(*cargs, 
+**cparams)
+           ^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^
+^^^
+  File "C:\Users\lugi
+5\AppData\Local\Packa
+ges\PythonSoftwareFou
+ndation.Python.3.12_q
+bz5n2kfra8p0\LocalCac
+he\local-packages\Pyt
+hon312\site-packages\
+sqlalchemy\engine\def
+ault.py", line 630, 
+in connect
+    return self.loade
+d_dbapi.connect(*carg
+s, **cparams)  # 
+type: ignore[no-any-r
+eturn]  # NOQA: E501
+           ^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^
+  File "C:\Users\lugi
+5\AppData\Local\Packa
+ges\PythonSoftwareFou
+ndation.Python.3.12_q
+bz5n2kfra8p0\LocalCac
+he\local-packages\Pyt
+hon312\site-packages\
+psycopg2\__init__.py"
+, line 135, in 
+connect
+    conn = 
+_connect(dsn, connect
+ion_factory=connectio
+n_factory, **kwasync)
+           ^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^
+sqlalchemy.exc.Operat
+ionalError: (psycopg2
+.OperationalError) 
+could not translate 
+host name "db.bxpabql
+xgcyrrtygbsng.supabas
+e.co" to address: 
+Name or service not 
+known
+
+(Background on this 
+error at: https://sql
+alche.me/e/20/e3q8)
