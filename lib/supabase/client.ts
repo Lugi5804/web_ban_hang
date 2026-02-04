@@ -42,7 +42,7 @@ export const uploadFile = async (bucket: string, path: string, file: File) => {
     });
     if (error) {
         if (error.message.includes('bucket not found')) {
-            throw new Error(`Bucket '${bucket}' không tồn tại. Vui lòng tạo bucket này trong Supabase dashboard.`);
+            throw new Error(`Bucket '${bucket}' không tồn tại. Vui lòng tạo bucket này trong Supabase dashboard (Storage) và đặt ở chế độ Public.`);
         }
         throw error;
     }

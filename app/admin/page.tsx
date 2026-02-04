@@ -249,11 +249,13 @@ export default function AdminDashboard() {
         setUploading(true);
         try {
             const fileName = `qr-code-${Date.now()}.${file.name.split('.').pop()}`;
+            // Standardized to 'images' bucket
             const publicUrl = await uploadFile('images', fileName, file);
             setConfig({ ...config, qr_url: publicUrl });
+            alert("Đã tải ảnh lên thành công. Đừng quên nhấn 'Lưu cài đặt' ở phía dưới!");
         } catch (err: any) {
             console.error("Upload error:", err);
-            alert(`Lỗi khi tải mã QR: ${err.message || err.error_description || 'Unknown error'}. Đảm bảo bucket 'avatars' tồn tại và có quyền upload.`);
+            alert(`Lỗi khi tải mã QR: ${err.message}. Đảm bảo bucket 'images' tồn tại trong Supabase Storage và đã được đặt ở chế độ Public.`);
         } finally {
             setUploading(false);
         }

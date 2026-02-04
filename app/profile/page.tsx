@@ -68,7 +68,7 @@ export default function ProfilePage() {
         setUploading(true);
         try {
             const fileName = `${user.id}-${Date.now()}.${file.name.split('.').pop()}`;
-            const publicUrl = await uploadFile('avatars', fileName, file);
+            const publicUrl = await uploadFile('images', fileName, file);
 
             setProfile(prev => prev ? ({ ...prev, avatar_url: publicUrl }) : null);
             await fetch('/api/profile', {
