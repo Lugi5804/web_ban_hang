@@ -55,7 +55,7 @@ def on_startup():
             admin = session.exec(select(User).where(User.email == "admin@admin.com")).first()
             if not admin:
                 from passlib.context import CryptContext
-                pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
+                pwd_context = CryptContext(schemes=["pbkdf2_sha256"], deprecated="auto")
                 new_admin = User(
                     email="admin@admin.com",
                     full_name="Administrator",
@@ -335,7 +335,7 @@ def create_user(user_data: dict, session: Session = Depends(get_session)):
     from sqlalchemy.exc import IntegrityError
     try:
         from passlib.context import CryptContext
-        pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
+        pwd_context = CryptContext(schemes=["pbkdf2_sha256"], deprecated="auto")
         
         # Filter out fields that are not in the User model or should be auto-generated
         allowed_fields = {"email", "full_name", "hashed_password", "phone", "billing_address", "avatar_url", "is_admin"}
@@ -371,7 +371,7 @@ def update_user(user_id: int, user_data: dict, session: Session = Depends(get_se
         allowed_fields = {"email", "full_name", "phone", "billing_address", "avatar_url", "is_admin", "hashed_password"}
         
         from passlib.context import CryptContext
-        pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
+        pwd_context = CryptContext(schemes=["pbkdf2_sha256"], deprecated="auto")
         
         for key, value in user_dict.items():
             if key in allowed_fields:
@@ -521,6 +521,7 @@ def create_order(order_data: OrderCreate, session: Session = Depends(get_session
     import traceback
     try:
         # 1. Create Order
+        print(f"Creating order for {order_data.user_email}")
         new_order = Order(
             user_email=order_data.user_email,
             total_amount=order_data.total_amount,
@@ -528,6 +529,7 @@ def create_order(order_data: OrderCreate, session: Session = Depends(get_session
             phone=order_data.phone,
             status="pending"
         )
+        print("Order object initialized successfully")
         # Check if user exists in database to link user_id
         user = session.exec(select(User).where(User.email == order_data.user_email)).first()
         if user:
