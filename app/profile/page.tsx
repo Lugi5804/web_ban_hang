@@ -65,9 +65,19 @@ export default function ProfilePage() {
         const file = e.target.files?.[0];
         if (!file || !user) return;
 
+        // Validation
+        if (!file.type.startsWith('image/')) {
+            alert("Vui lòng chọn tệp hình ảnh (jpg, png, webp, ...)");
+            return;
+        }
+        if (file.size > 5 * 1024 * 1024) { // 5MB limit
+            alert("Dung lượng ảnh quá lớn! Vui lòng chọn ảnh dưới 5MB.");
+            return;
+        }
+
         setUploading(true);
         try {
-            const fileName = `${user.id}-${Date.now()}.${file.name.split('.').pop()}`;
+            const fileName = `avatar-${user.id}-${Date.now()}.${file.name.split('.').pop()}`;
             const publicUrl = await uploadFile('images', fileName, file);
 
             setProfile(prev => prev ? ({ ...prev, avatar_url: publicUrl }) : null);
@@ -76,9 +86,9 @@ export default function ProfilePage() {
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ email: user.email, avatar_url: publicUrl })
             });
-        } catch (err) {
+        } catch (err: any) {
             console.error("Upload error:", err);
-            alert("Lỗi khi tải ảnh lên");
+            alert(`Lỗi khi tải ảnh lên: ${err.message}. Đảm bảo bucket 'images' tồn tại trong Supabase Storage và được đặt ở chế độ Public.`);
         } finally {
             setUploading(false);
         }

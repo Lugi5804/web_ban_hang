@@ -246,16 +246,52 @@ export default function AdminDashboard() {
         const file = e.target.files?.[0];
         if (!file) return;
 
+        // Validation
+        if (!file.type.startsWith('image/')) {
+            alert("Vui lòng chọn tệp hình ảnh");
+            return;
+        }
+        if (file.size > 5 * 1024 * 1024) {
+            alert("Ảnh quá lớn! Vui lòng chọn ảnh < 5MB");
+            return;
+        }
+
         setUploading(true);
         try {
             const fileName = `qr-code-${Date.now()}.${file.name.split('.').pop()}`;
-            // Standardized to 'images' bucket
             const publicUrl = await uploadFile('images', fileName, file);
             setConfig({ ...config, qr_url: publicUrl });
             alert("Đã tải ảnh lên thành công. Đừng quên nhấn 'Lưu cài đặt' ở phía dưới!");
         } catch (err: any) {
             console.error("Upload error:", err);
             alert(`Lỗi khi tải mã QR: ${err.message}. Đảm bảo bucket 'images' tồn tại trong Supabase Storage và đã được đặt ở chế độ Public.`);
+        } finally {
+            setUploading(false);
+        }
+    };
+
+    const handleProductImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+
+        if (!file.type.startsWith('image/')) {
+            alert("Vui lòng chọn tệp hình ảnh");
+            return;
+        }
+        if (file.size > 5 * 1024 * 1024) {
+            alert("Ảnh quá lớn! Vui lòng chọn ảnh < 5MB");
+            return;
+        }
+
+        setUploading(true);
+        try {
+            const fileName = `product-${Date.now()}.${file.name.split('.').pop()}`;
+            const publicUrl = await uploadFile('images', fileName, file);
+            setFormData({ ...formData, image_url: publicUrl });
+            alert("Đã tải ảnh sản phẩm lên!");
+        } catch (err: any) {
+            console.error("Upload error:", err);
+            alert(`Lỗi khi tải ảnh: ${err.message}`);
         } finally {
             setUploading(false);
         }
@@ -315,8 +351,14 @@ export default function AdminDashboard() {
                                         </div>
                                     </div>
                                     <div>
-                                        <label className="block text-xs font-bold uppercase text-zinc-500 mb-1">Ảnh (URL)</label>
-                                        <input required name="image_url" value={formData.image_url || ''} onChange={handleInputChange} className="w-full p-3 rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700" placeholder="https://..." />
+                                        <label className="block text-xs font-bold uppercase text-zinc-500 mb-1">Ảnh sản phẩm (URL hoặc tải lên)</label>
+                                        <div className="flex gap-2">
+                                            <input required name="image_url" value={formData.image_url || ''} onChange={handleInputChange} className="flex-1 p-3 rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700" placeholder="https://..." />
+                                            <label className="px-4 py-3 bg-blue-600 text-white rounded-xl font-bold cursor-pointer hover:bg-blue-700 transition flex items-center justify-center">
+                                                {uploading ? <Loader2 className="animate-spin" size={20} /> : <Plus size={20} />}
+                                                <input type="file" className="hidden" accept="image/*" onChange={handleProductImageUpload} disabled={uploading} />
+                                            </label>
+                                        </div>
                                     </div>
                                     <div className="grid grid-cols-2 gap-4">
                                         <div>

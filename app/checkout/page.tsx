@@ -45,13 +45,16 @@ export default function Checkout() {
 
     const totalAmount = cartItems.reduce((sum, item) => sum + (item.price * item.quantity), 0);
 
-    // Parse payment info for QR if it follows format like "Bank - Number - Name"
-    const paymentParts = config.payment_info?.split('-').map((s: string) => s.trim()) || [];
-    const bankId = paymentParts[0]?.toLowerCase() || 'vcb';
-    const accNo = paymentParts[1] || '0001000xxxx';
+    // Memoize QR URL to prevent flickering on re-render
+    const qrUrl = React.useMemo(() => {
+        if (config.qr_url) return config.qr_url;
 
-    // Prioritize uploaded QR URL, otherwise fallback to generated one
-    const qrUrl = config.qr_url || `https://img.vietqr.io/image/${bankId}-${accNo}-compact.png?amount=${totalAmount}&addInfo=Thanh%20toan%20don%20hang%20LS${Date.now()}`;
+        const paymentParts = config.payment_info?.split('-').map((s: string) => s.trim()) || [];
+        const bankId = paymentParts[0]?.toLowerCase() || 'vcb';
+        const accNo = paymentParts[1] || '0001000xxxx';
+
+        return `https://img.vietqr.io/image/${bankId}-${accNo}-compact.png?amount=${totalAmount}&addInfo=Thanh%20toan%20don%20hang%20LS${Date.now()}`;
+    }, [config.qr_url, config.payment_info, totalAmount]);
 
     const handleNextStep = () => {
         if (step === 1 && (!formData.fullName || !formData.phone || !formData.address || !formData.email)) {
