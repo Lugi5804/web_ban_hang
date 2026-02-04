@@ -36,11 +36,17 @@ try:
     print("Database connection successful!")
 except Exception as e:
     print(f"DATABASE CONNECTION ERROR: {e}")
-    # Fallback to local SQLite if remote fails
-    DATABASE_URL = "sqlite:///./test.db"
-    print(f"Falling back to local SQLite: {DATABASE_URL}")
-    connect_args = {}
-    engine = create_engine(DATABASE_URL, echo=True, connect_args=connect_args)
+    # DO NOT fall back to local SQLite silently if we intended to use Supabase
+    if "supabase.co" in str(DATABASE_URL):
+        print("CRITICAL: Failed to connect to Supabase. Seeding and data persistence will NOT work correctly.")
+        # We still initialize the engine but let further calls fail with clear errors
+        # Or better yet, we can't really "continue" normally.
+    else:
+        # Only fallback if it was already local
+        DATABASE_URL = "sqlite:///./test.db"
+        print(f"Falling back to local SQLite: {DATABASE_URL}")
+        connect_args = {}
+        engine = create_engine(DATABASE_URL, echo=True, connect_args=connect_args)
 
 def create_db_and_tables():
     SQLModel.metadata.create_all(engine)

@@ -82,15 +82,20 @@ def root_api():
 @app.get("/api/debug")
 def debug_env():
     import os
-    # Check if we fell back to SQLite despite having a POSTGRES_URL
-    is_fallback = "sqlite" in engine.name and "POSTGRES_URL" in os.environ
+    from .database import engine, DATABASE_URL
+    
+    # Check if we are using SQLite while a remote URL was intended
+    is_remote_intended = DATABASE_URL and "supabase.co" in str(DATABASE_URL)
+    is_fallback = "sqlite" in engine.name and is_remote_intended
     
     return {
         "vercel_env": os.environ.get("VERCEL"),
-        "has_postgres_url": "POSTGRES_URL" in os.environ,
+        "has_database_url": bool(os.environ.get("DATABASE_URL")),
+        "has_postgres_url": bool(os.environ.get("POSTGRES_URL")),
         "active_db_type": engine.name,
+        "db_host": engine.url.host or "local",
         "is_fallback_mode": is_fallback,
-        "connection_hint": "If is_fallback_mode is true, your POSTGRES_URL has a syntax error (check special chars in password)."
+        "connection_hint": "If is_fallback_mode is true, your database connection is failing DNS or Auth and the app used a local file instead. DATA WILL BE LOST on Vercel redeploy." if is_fallback else "Connected correctly."
     }
 
 @app.get("/api/seed")

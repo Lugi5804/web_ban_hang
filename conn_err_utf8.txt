@@ -1,0 +1,6 @@
+﻿DEBUG: RAW DATABASE_URL from env: postgresql://postgres:daoducluong2004@db.bxpabqlxgcyrrtygbsng.supabase.co:5432/postgres
+DEBUG: Trying to connect to db.bxpabqlxgcyrrtygbsng.supabase.co:5432/postgres
+DEBUG: CONNECTION FAILED: (psycopg2.OperationalError) could not translate host name "db.bxpabqlxgcyrrtygbsng.supabase.co" to address: Name or service not known
+
+(Background on this error at: https://sqlalche.me/e/20/e3q8)
+DEBUG: This would trigger fallback to SQLite in the app.
