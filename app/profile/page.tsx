@@ -78,7 +78,7 @@ export default function ProfilePage() {
         setUploading(true);
         try {
             const fileName = `avatar-${user.id}-${Date.now()}.${file.name.split('.').pop()}`;
-            const publicUrl = await uploadFile('images', fileName, file);
+            const publicUrl = await uploadFile('product-images', fileName, file);
 
             setProfile(prev => prev ? ({ ...prev, avatar_url: publicUrl }) : null);
             await fetch('/api/profile', {
@@ -88,7 +88,7 @@ export default function ProfilePage() {
             });
         } catch (err: any) {
             console.error("Upload error:", err);
-            alert(`Lỗi khi tải ảnh lên: ${err.message}. Đảm bảo bucket 'images' tồn tại trong Supabase Storage và được đặt ở chế độ Public.`);
+            alert(`Lỗi khi tải ảnh lên: ${err.message}. Đảm bảo bucket 'product-images' tồn tại trong Supabase Storage và được đặt ở chế độ Public.`);
         } finally {
             setUploading(false);
         }

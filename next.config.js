@@ -6,6 +6,7 @@ const nextConfig = {
             { protocol: 'https', hostname: 'img.vietqr.io' },
             { protocol: 'https', hostname: 'upload.wikimedia.org' },
             { protocol: 'https', hostname: 'via.placeholder.com' },
+            { protocol: 'https', hostname: 'bxpabqlxgcyrrtygbsng.supabase.co' },
         ],
     },
     rewrites: async () => {

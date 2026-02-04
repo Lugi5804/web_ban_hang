@@ -5,7 +5,7 @@ import supabase, { uploadFile } from '@/lib/supabase/client';
 import {
     BarChart3, Box, Newspaper, Settings, Users,
     Plus, Search, Edit2, Trash2, ExternalLink,
-    ShoppingBag, CheckCircle, Clock, XCircle, Truck
+    ShoppingBag, CheckCircle, Clock, XCircle, Truck, Loader2
 } from 'lucide-react';
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
@@ -259,12 +259,12 @@ export default function AdminDashboard() {
         setUploading(true);
         try {
             const fileName = `qr-code-${Date.now()}.${file.name.split('.').pop()}`;
-            const publicUrl = await uploadFile('images', fileName, file);
+            const publicUrl = await uploadFile('product-images', fileName, file);
             setConfig({ ...config, qr_url: publicUrl });
             alert("Đã tải ảnh lên thành công. Đừng quên nhấn 'Lưu cài đặt' ở phía dưới!");
         } catch (err: any) {
             console.error("Upload error:", err);
-            alert(`Lỗi khi tải mã QR: ${err.message}. Đảm bảo bucket 'images' tồn tại trong Supabase Storage và đã được đặt ở chế độ Public.`);
+            alert(`Lỗi khi tải mã QR: ${err.message}. Đảm bảo bucket 'product-images' tồn tại trong Supabase Storage và đã được đặt ở chế độ Public.`);
         } finally {
             setUploading(false);
         }
@@ -286,7 +286,7 @@ export default function AdminDashboard() {
         setUploading(true);
         try {
             const fileName = `product-${Date.now()}.${file.name.split('.').pop()}`;
-            const publicUrl = await uploadFile('images', fileName, file);
+            const publicUrl = await uploadFile('product-images', fileName, file);
             setFormData({ ...formData, image_url: publicUrl });
             alert("Đã tải ảnh sản phẩm lên!");
         } catch (err: any) {
