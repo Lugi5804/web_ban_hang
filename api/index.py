@@ -27,6 +27,8 @@ app = FastAPI()
 @app.on_event("startup")
 def on_startup():
     from sqlalchemy import text
+    from .database import engine
+    print(f"--- API STARTUP: Connecting to {engine.url.host or 'local'} ---")
     try:
         create_db_and_tables()
         
@@ -331,7 +333,9 @@ def update_config(config_data: dict, session: Session = Depends(get_session)):
 @app.get("/api/users", response_model=List[User])
 def get_users(session: Session = Depends(get_session)):
     import traceback
+    from .database import engine
     try:
+        print(f"Fetching users from {engine.url.host or 'local'}...")
         users = session.exec(select(User)).all()
         print(f"Fetched {len(users)} users from database")
         return users
@@ -637,23 +641,39 @@ def chat(body: ChatMessage, session: Session = Depends(get_session)):
 
 @app.get("/api/admin/seed-admin")
 def force_seed_admin(session: Session = Depends(get_session)):
+    import traceback
     try:
+        from passlib.context import CryptContext
+        pwd_context = CryptContext(schemes=["pbkdf2_sha256"], deprecated="auto")
+        
+        # Check if already exists
         admin = session.exec(select(User).where(User.email == "admin@admin.com")).first()
-        if not admin:
-            from passlib.context import CryptContext
-            pwd_context = CryptContext(schemes=["pbkdf2_sha256"], deprecated="auto")
-            new_admin = User(
-                email="admin@admin.com",
-                full_name="Administrator",
-                hashed_password=pwd_context.hash("admin123"),
-                is_admin=True
-            )
-            session.add(new_admin)
-            session.commit()
-            return {"message": "Admin seeded successfully: admin@admin.com / admin123"}
-        return {"message": "Admin already exists", "email": admin.email}
+        if admin:
+            return {"message": "Admin already exists", "user": {"email": admin.email, "id": admin.id}}
+            
+        # Hard seed using SQLModel
+        print("FORCING SEED of admin@admin.com")
+        new_admin = User(
+            email="admin@admin.com",
+            full_name="Administrator",
+            hashed_password=pwd_context.hash("admin123"),
+            is_admin=True
+        )
+        session.add(new_admin)
+        session.commit()
+        session.refresh(new_admin)
+        
+        return {
+            "message": "Admin account created successfully",
+            "email": "admin@admin.com",
+            "password": "admin123",
+            "id": new_admin.id
+        }
     except Exception as e:
-        return {"error": str(e)}
+        session.rollback()
+        print(f"Seed Error: {e}")
+        return {"error": str(e), "traceback": traceback.format_exc()}
+
 
 @app.get("/api/admin/migrate")
 def manual_migrate_api():

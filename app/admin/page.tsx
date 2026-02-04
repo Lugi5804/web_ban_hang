@@ -97,12 +97,26 @@ export default function AdminDashboard() {
                     const res = await fetch('/api/config');
                     if (res.ok) setConfig(await res.json());
                 }
-            } catch (error) {
+            } catch (error: any) {
                 console.error("Failed to fetch data:", error);
+                alert(`Lỗi khi tải dữ liệu: ${error.message}`);
             } finally {
                 setLoading(false);
             }
         };
+
+        const resCheck = (res: Response, tab: string) => {
+            if (!res.ok) {
+                res.json().then(data => {
+                    alert(`Lỗi tải tab ${tab}: ${data.detail || res.statusText}`);
+                }).catch(() => {
+                    alert(`Lỗi tải tab ${tab}: ${res.statusText}`);
+                });
+                return false;
+            }
+            return true;
+        };
+
 
         if (['products', 'news', 'orders', 'users', 'suppliers', 'settings'].includes(activeTab)) {
             fetchData();
@@ -537,25 +551,33 @@ export default function AdminDashboard() {
                                         </tr>
                                     </thead>
                                     <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
-                                        {users.map((user) => (
-                                            <tr key={user.id} className="hover:bg-zinc-50/50 dark:hover:bg-zinc-800/30 transition-colors">
-                                                <td className="px-8 py-6 font-bold">{user.id}</td>
-                                                <td className="px-8 py-6 font-bold">{user.full_name}</td>
-                                                <td className="px-8 py-6">{user.email}</td>
-                                                <td className="px-8 py-6">
-                                                    <span className={cn(
-                                                        "px-3 py-1 rounded-full text-[10px] font-black uppercase",
-                                                        user.is_admin ? "bg-red-100 text-red-700" : "bg-blue-100 text-blue-700"
-                                                    )}>
-                                                        {user.is_admin ? 'ADMIN' : 'MEMBER'}
-                                                    </span>
-                                                </td>
-                                                <td className="px-8 py-6 text-right space-x-2">
-                                                    <button onClick={() => openModal(user)} className="p-2 text-zinc-400 hover:text-blue-600 transition-colors"><Edit2 size={16} /></button>
-                                                    <button onClick={() => handleDelete(user.id)} className="p-2 text-zinc-400 hover:text-red-500 transition-colors"><Trash2 size={16} /></button>
+                                        {users.length === 0 ? (
+                                            <tr>
+                                                <td colSpan={5} className="px-8 py-12 text-center text-zinc-500 font-bold italic">
+                                                    Không có người dùng nào. Vui lòng thêm mới hoặc chạy seed-admin.
                                                 </td>
                                             </tr>
-                                        ))}
+                                        ) : (
+                                            users.map((user) => (
+                                                <tr key={user.id} className="hover:bg-zinc-50/50 dark:hover:bg-zinc-800/30 transition-colors">
+                                                    <td className="px-8 py-6 font-bold">{user.id}</td>
+                                                    <td className="px-8 py-6 font-bold">{user.full_name}</td>
+                                                    <td className="px-8 py-6">{user.email}</td>
+                                                    <td className="px-8 py-6">
+                                                        <span className={cn(
+                                                            "px-3 py-1 rounded-full text-[10px] font-black uppercase",
+                                                            user.is_admin ? "bg-red-100 text-red-700" : "bg-blue-100 text-blue-700"
+                                                        )}>
+                                                            {user.is_admin ? 'ADMIN' : 'MEMBER'}
+                                                        </span>
+                                                    </td>
+                                                    <td className="px-8 py-6 text-right space-x-2">
+                                                        <button onClick={() => openModal(user)} className="p-2 text-zinc-400 hover:text-blue-600 transition-colors"><Edit2 size={16} /></button>
+                                                        <button onClick={() => handleDelete(user.id)} className="p-2 text-zinc-400 hover:text-red-500 transition-colors"><Trash2 size={16} /></button>
+                                                    </td>
+                                                </tr>
+                                            ))
+                                        )}
                                     </tbody>
                                 </table>
                             )}
