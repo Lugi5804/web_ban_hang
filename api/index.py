@@ -237,6 +237,23 @@ def seed_data(session: Session = Depends(get_session)):
         "note": "If db_type is 'sqlite' on Vercel, check POSTGRES_URL env var."
     }
 
+# --- Categories ---
+@app.get("/api/categories", response_model=List[Category])
+def get_categories(session: Session = Depends(get_session)):
+    return session.exec(select(Category)).all()
+
+@app.post("/api/categories", response_model=Category)
+def create_category(category: Category, session: Session = Depends(get_session)):
+    import re
+    if not category.slug:
+        # Simple slugify
+        category.slug = re.sub(r'[^\w\s-]', '', category.name.lower()).strip().replace(' ', '-')
+    
+    session.add(category)
+    session.commit()
+    session.refresh(category)
+    return category
+
 # --- Products ---
 @app.get("/api/products", response_model=List[Product])
 def get_products(
@@ -260,6 +277,11 @@ def get_product(product_id: int, session: Session = Depends(get_session)):
 
 @app.post("/api/products", response_model=Product)
 def create_product(product: Product, session: Session = Depends(get_session)):
+    import re
+    if not product.slug:
+        # Simple slugify
+        product.slug = re.sub(r'[^\w\s-]', '', product.name.lower()).strip().replace(' ', '-')
+        
     session.add(product)
     session.commit()
     session.refresh(product)

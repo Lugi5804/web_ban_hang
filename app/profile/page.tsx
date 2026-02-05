@@ -79,8 +79,8 @@ export default function ProfilePage() {
             alert("Vui lòng chọn tệp hình ảnh (jpg, png, webp, ...)");
             return;
         }
-        if (file.size > 10 * 1024 * 1024) { // 10MB limit for Base64 storage
-            alert("Dung lượng ảnh quá lớn! Vui lòng chọn ảnh dưới 10MB để đảm bảo hệ thống hoạt động ổn định.");
+        if (file.size > 5 * 1024 * 1024) { // 5MB limit for Base64 storage
+            alert("Dung lượng ảnh quá lớn! Vui lòng chọn ảnh dưới 5MB để đảm bảo hệ thống hoạt động ổn định.");
             return;
         }
 

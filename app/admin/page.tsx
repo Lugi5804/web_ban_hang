@@ -75,6 +75,11 @@ export default function AdminDashboard() {
     const [config, setConfig] = useState<any>({});
     const [loading, setLoading] = useState(false);
     const [uploading, setUploading] = useState(false);
+    const [categories, setCategories] = useState<any[]>([]);
+    const [searchTerm, setSearchTerm] = useState('');
+    const [filterCategory, setFilterCategory] = useState<number | string>('all');
+    const [isAddingCategory, setIsAddingCategory] = useState(false);
+    const [newCategoryName, setNewCategoryName] = useState('');
 
     const tabs = [
         { id: 'stats', label: 'Thống kê', icon: BarChart3 },
@@ -93,6 +98,8 @@ export default function AdminDashboard() {
                 if (activeTab === 'products') {
                     const res = await fetch('/api/products');
                     if (res.ok) setProducts(await res.json());
+                    const catRes = await fetch('/api/categories');
+                    if (catRes.ok) setCategories(await catRes.json());
                 } else if (activeTab === 'news') {
                     const res = await fetch('/api/news');
                     if (res.ok) setNews(await res.json());
@@ -170,11 +177,20 @@ export default function AdminDashboard() {
         const url = isEdit ? `${endpoint}/${editingItem.id}` : endpoint;
         const method = isEdit ? 'PUT' : 'POST';
 
+        const payload = JSON.stringify(formData);
+        const payloadSize = new Blob([payload]).size;
+
+        if (payloadSize > 4 * 1024 * 1024) { // 4MB warn
+            alert("Dữ liệu quá lớn (do ảnh chất lượng cao)! Vui lòng chọn ảnh nhỏ hơn (< 3MB) để đảm bảo có thể lưu lên máy chủ.");
+            setLoading(false);
+            return;
+        }
+
         try {
             const res = await fetch(url, {
                 method,
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(formData),
+                body: payload,
             });
 
             if (res.ok) {
@@ -264,8 +280,8 @@ export default function AdminDashboard() {
             alert("Vui lòng chọn tệp hình ảnh");
             return;
         }
-        if (file.size > 10 * 1024 * 1024) { // 10MB limit
-            alert("Ảnh quá lớn! Vui lòng chọn ảnh < 10MB để lưu vào hệ thống.");
+        if (file.size > 5 * 1024 * 1024) { // 5MB limit
+            alert("Ảnh quá lớn! Vui lòng chọn ảnh < 5MB để lưu vào hệ thống.");
             return;
         }
 
@@ -290,8 +306,8 @@ export default function AdminDashboard() {
             alert("Vui lòng chọn tệp hình ảnh");
             return;
         }
-        if (file.size > 10 * 1024 * 1024) { // 10MB limit for product photos
-            alert("Ảnh sản phẩm quá lớn! Vui lòng chọn ảnh < 10MB.");
+        if (file.size > 5 * 1024 * 1024) { // 5MB limit for product photos
+            alert("Ảnh sản phẩm quá lớn! Vui lòng chọn ảnh < 5MB.");
             return;
         }
 
@@ -378,10 +394,76 @@ export default function AdminDashboard() {
                                             <input required type="number" name="stock" value={formData.stock || 0} onChange={handleInputChange} className="w-full p-3 rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700" />
                                         </div>
                                         <div>
-                                            <label className="block text-xs font-bold uppercase text-zinc-500 mb-1">Category ID</label>
-                                            <input required type="number" name="category_id" value={formData.category_id || 1} onChange={handleInputChange} className="w-full p-3 rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700" />
+                                            <label className="block text-xs font-bold uppercase text-zinc-500 mb-1">Loại sản phẩm</label>
+                                            <div className="flex gap-2">
+                                                <select
+                                                    required
+                                                    name="category_id"
+                                                    value={formData.category_id || ''}
+                                                    onChange={handleInputChange}
+                                                    className="flex-1 p-3 rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700"
+                                                >
+                                                    <option value="">Chọn loại...</option>
+                                                    {categories.map(cat => (
+                                                        <option key={cat.id} value={cat.id}>{cat.name}</option>
+                                                    ))}
+                                                </select>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setIsAddingCategory(true)}
+                                                    className="p-3 bg-zinc-100 dark:bg-zinc-800 rounded-xl hover:bg-zinc-200 dark:hover:bg-zinc-700 border border-zinc-200 dark:border-zinc-700"
+                                                    title="Thêm loại mới"
+                                                >
+                                                    <Plus size={20} />
+                                                </button>
+                                            </div>
                                         </div>
                                     </div>
+
+                                    {isAddingCategory && (
+                                        <div className="p-4 bg-zinc-50 dark:bg-zinc-800/50 rounded-2xl border border-zinc-200 dark:border-zinc-700 space-y-3">
+                                            <div className="flex justify-between items-center">
+                                                <span className="text-sm font-bold">Thêm loại mới</span>
+                                                <button type="button" onClick={() => setIsAddingCategory(false)} className="text-zinc-400 hover:text-red-500">✕</button>
+                                            </div>
+                                            <div className="flex gap-2">
+                                                <input
+                                                    placeholder="Tên loại mới..."
+                                                    value={newCategoryName}
+                                                    onChange={(e) => setNewCategoryName(e.target.value)}
+                                                    className="flex-1 p-2 text-sm rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700"
+                                                />
+                                                <button
+                                                    type="button"
+                                                    onClick={async () => {
+                                                        if (!newCategoryName) return;
+                                                        setLoading(true);
+                                                        try {
+                                                            const res = await fetch('/api/categories', {
+                                                                method: 'POST',
+                                                                headers: { 'Content-Type': 'application/json' },
+                                                                body: JSON.stringify({ name: newCategoryName })
+                                                            });
+                                                            if (res.ok) {
+                                                                const newCat = await res.json();
+                                                                setCategories([...categories, newCat]);
+                                                                setFormData({ ...formData, category_id: newCat.id });
+                                                                setNewCategoryName('');
+                                                                setIsAddingCategory(false);
+                                                            }
+                                                        } catch (err) {
+                                                            alert("Lỗi khi thêm loại");
+                                                        } finally {
+                                                            setLoading(false);
+                                                        }
+                                                    }}
+                                                    className="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-bold"
+                                                >
+                                                    Thêm
+                                                </button>
+                                            </div>
+                                        </div>
+                                    )}
                                     <div className="flex items-center gap-3 p-3 bg-blue-50 dark:bg-blue-900/10 rounded-xl border border-blue-100 dark:border-blue-900/20">
                                         <input
                                             type="checkbox"
@@ -556,6 +638,39 @@ export default function AdminDashboard() {
                     ) : (
                         <>
                             {activeTab === 'products' && (
+                                <div className="p-6 border-b border-zinc-100 dark:border-zinc-800 flex flex-wrap gap-4 items-center bg-zinc-50/50 dark:bg-zinc-800/20">
+                                    <div className="relative flex-1 min-w-[200px]">
+                                        <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-400" size={18} />
+                                        <input
+                                            type="text"
+                                            placeholder="Tìm kiếm sản phẩm..."
+                                            value={searchTerm}
+                                            onChange={(e) => setSearchTerm(e.target.value)}
+                                            className="w-full pl-12 pr-4 py-3 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 focus:ring-2 focus:ring-blue-600 outline-none transition-all"
+                                        />
+                                    </div>
+                                    <select
+                                        value={filterCategory}
+                                        onChange={(e) => setFilterCategory(e.target.value === 'all' ? 'all' : Number(e.target.value))}
+                                        className="px-6 py-3 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 focus:ring-2 focus:ring-blue-600 outline-none transition-all min-w-[180px]"
+                                    >
+                                        <option value="all">Tất cả loại</option>
+                                        {categories.map(cat => (
+                                            <option key={cat.id} value={cat.id}>{cat.name}</option>
+                                        ))}
+                                    </select>
+                                    {(searchTerm || filterCategory !== 'all') && (
+                                        <button
+                                            onClick={() => { setSearchTerm(''); setFilterCategory('all'); }}
+                                            className="text-sm font-bold text-zinc-500 hover:text-red-500 transition-colors"
+                                        >
+                                            Đặt lại
+                                        </button>
+                                    )}
+                                </div>
+                            )}
+
+                            {activeTab === 'products' && (
                                 <table className="w-full">
                                     <thead className="bg-zinc-50 dark:bg-zinc-800/50">
                                         <tr>
@@ -566,7 +681,11 @@ export default function AdminDashboard() {
                                         </tr>
                                     </thead>
                                     <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
-                                        {products.map((product: any) => (
+                                        {products.filter(p => {
+                                            const matchesSearch = p.name.toLowerCase().includes(searchTerm.toLowerCase());
+                                            const matchesCategory = filterCategory === 'all' || p.category_id === filterCategory;
+                                            return matchesSearch && matchesCategory;
+                                        }).map((product: any) => (
                                             <tr key={product.id} className="hover:bg-zinc-50/50 dark:hover:bg-zinc-800/30 transition-colors">
                                                 <td className="px-8 py-6">
                                                     <div className="flex items-center gap-4">
