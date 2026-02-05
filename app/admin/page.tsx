@@ -159,8 +159,12 @@ export default function AdminDashboard() {
     };
 
     const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
-        const { name, value } = e.target;
-        setFormData({ ...formData, [name]: value });
+        const { name, value, type } = e.target;
+        let val: any = value;
+        if (type === 'number') {
+            val = value === '' ? 0 : Number(value);
+        }
+        setFormData((prev: any) => ({ ...prev, [name]: val }));
     };
 
     const handleSave = async (e: React.FormEvent) => {
@@ -177,7 +181,27 @@ export default function AdminDashboard() {
         const url = isEdit ? `${endpoint}/${editingItem.id}` : endpoint;
         const method = isEdit ? 'PUT' : 'POST';
 
-        const payload = JSON.stringify(formData);
+        // Prepare data - ensure types are correct
+        const dataToSave = { ...formData };
+
+        // Auto-generate slug if missing for products/news
+        if ((activeTab === 'products' || activeTab === 'news') && !dataToSave.slug && dataToSave.name) {
+            dataToSave.slug = dataToSave.name.toLowerCase()
+                .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+                .replace(/đ/g, "d").replace(/Đ/g, "d")
+                .replace(/[^a-z0-9\s-]/g, "")
+                .trim()
+                .replace(/\s+/g, "-");
+        }
+
+        // Ensure numbers
+        if (activeTab === 'products') {
+            if (dataToSave.price) dataToSave.price = Number(dataToSave.price);
+            if (dataToSave.stock !== undefined) dataToSave.stock = Number(dataToSave.stock);
+            if (dataToSave.category_id) dataToSave.category_id = Number(dataToSave.category_id);
+        }
+
+        const payload = JSON.stringify(dataToSave);
         const payloadSize = new Blob([payload]).size;
 
         if (payloadSize > 4 * 1024 * 1024) { // 4MB warn
@@ -203,12 +227,18 @@ export default function AdminDashboard() {
                 else if (activeTab === 'suppliers') setSuppliers(newData);
                 else if (activeTab === 'orders') setOrders(newData);
                 closeModal();
+                alert("Đã lưu thành công!");
             } else {
                 const errorData = await res.json().catch(() => ({}));
-                alert(`Lỗi khi lưu dữ liệu: ${errorData.detail || 'Vui lòng thử lại sau'}`);
+                let errorMsg = errorData.detail || 'Vui lòng thử lại sau';
+                if (Array.isArray(errorMsg)) {
+                    errorMsg = errorMsg.map(err => `${err.loc.join('.')}: ${err.msg}`).join('\n');
+                }
+                alert(`Lỗi khi lưu dữ liệu:\n${errorMsg}`);
             }
-        } catch (error) {
+        } catch (error: any) {
             console.error("Save error:", error);
+            alert(`Lỗi kết nối: ${error.message}`);
         } finally {
             setLoading(false);
         }
