@@ -428,6 +428,7 @@ export default function AdminDashboard() {
                                             </div>
                                             <div className="flex gap-2">
                                                 <input
+                                                    autoFocus
                                                     placeholder="Tên loại mới..."
                                                     value={newCategoryName}
                                                     onChange={(e) => setNewCategoryName(e.target.value)}
@@ -436,30 +437,36 @@ export default function AdminDashboard() {
                                                 <button
                                                     type="button"
                                                     onClick={async () => {
-                                                        if (!newCategoryName) return;
+                                                        const name = newCategoryName.trim();
+                                                        if (!name) return;
                                                         setLoading(true);
                                                         try {
                                                             const res = await fetch('/api/categories', {
                                                                 method: 'POST',
                                                                 headers: { 'Content-Type': 'application/json' },
-                                                                body: JSON.stringify({ name: newCategoryName })
+                                                                body: JSON.stringify({ name })
                                                             });
                                                             if (res.ok) {
                                                                 const newCat = await res.json();
-                                                                setCategories([...categories, newCat]);
-                                                                setFormData({ ...formData, category_id: newCat.id });
+                                                                // Use functional updates to ensure we have the latest state
+                                                                setCategories((prev: any[]) => [...prev, newCat]);
+                                                                setFormData((prev: any) => ({ ...prev, category_id: newCat.id }));
                                                                 setNewCategoryName('');
                                                                 setIsAddingCategory(false);
+                                                            } else {
+                                                                const error = await res.json().catch(() => ({ detail: "Không thể thêm loại" }));
+                                                                alert(`Lỗi: ${error.detail}`);
                                                             }
                                                         } catch (err) {
-                                                            alert("Lỗi khi thêm loại");
+                                                            alert("Lỗi kết nối khi thêm loại");
                                                         } finally {
                                                             setLoading(false);
                                                         }
                                                     }}
-                                                    className="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-bold"
+                                                    className="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-bold disabled:opacity-50"
+                                                    disabled={loading}
                                                 >
-                                                    Thêm
+                                                    {loading ? '...' : 'Thêm'}
                                                 </button>
                                             </div>
                                         </div>
