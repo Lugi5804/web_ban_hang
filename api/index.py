@@ -770,6 +770,35 @@ def debug_users(session: Session = Depends(get_session)):
     except Exception as e:
         return {"error": str(e)}
 
-
-
-
+@app.get("/api/admin/db-cleanup")
+def db_cleanup(session: Session = Depends(get_session)):
+    from sqlalchemy import text
+    # List of legacy tables based on migration logic and user feedback
+    legacy_tables = [
+        "user", "category", "product", "supplier", "order", 
+        "orderitem", "orderitems", "siteconfig", "producsts"
+    ]
+    results = {}
+    try:
+        with engine.connect() as conn:
+            for table in legacy_tables:
+                try:
+                    # Check if table exists in public schema
+                    exists = conn.execute(text(f"SELECT EXISTS (SELECT FROM information_schema.tables WHERE table_name = '{table}')")).scalar()
+                    if exists:
+                        # Use CASCADE to handle potential foreign key constraints
+                        conn.execute(text(f"DROP TABLE \"{table}\" CASCADE"))
+                        conn.commit()
+                        results[table] = "Dropped successfully"
+                    else:
+                        results[table] = "Not found"
+                except Exception as e:
+                    results[table] = f"Error: {str(e)}"
+        return {
+            "status": "completed", 
+            "message": "Legacy tables processed",
+            "results": results,
+            "note": "Plural tables (users, products, etc.) were kept as they are active."
+        }
+    except Exception as e:
+        return {"status": "error", "message": str(e)}

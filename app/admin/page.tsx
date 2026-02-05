@@ -260,8 +260,8 @@ export default function AdminDashboard() {
             alert("Vui lòng chọn tệp hình ảnh");
             return;
         }
-        if (file.size > 500 * 1024) { // 500KB is plenty for a QR code
-            alert("Ảnh quá lớn! Vui lòng chọn ảnh < 500KB để lưu vào hệ thống.");
+        if (file.size > 10 * 1024 * 1024) { // 10MB limit
+            alert("Ảnh quá lớn! Vui lòng chọn ảnh < 10MB để lưu vào hệ thống.");
             return;
         }
 
@@ -286,8 +286,8 @@ export default function AdminDashboard() {
             alert("Vui lòng chọn tệp hình ảnh");
             return;
         }
-        if (file.size > 800 * 1024) { // 800KB limit for product photos
-            alert("Ảnh sản phẩm quá lớn! Vui lòng chọn ảnh < 800KB.");
+        if (file.size > 10 * 1024 * 1024) { // 10MB limit for product photos
+            alert("Ảnh sản phẩm quá lớn! Vui lòng chọn ảnh < 10MB.");
             return;
         }
 
