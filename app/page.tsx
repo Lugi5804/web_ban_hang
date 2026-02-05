@@ -45,7 +45,6 @@ export default function Home() {
     return (
         <div className="space-y-20 pb-20 bg-transparent">
             <Hero />
-            <SupplierMarquee />
 
             {/* Features Section */}
             <section className="container mx-auto px-4">
@@ -120,6 +119,8 @@ export default function Home() {
                     ))}
                 </div>
             </section>
+
+            <SupplierMarquee />
         </div>
     );
 }

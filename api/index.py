@@ -633,6 +633,38 @@ def update_order_status(order_id: int, status: str, session: Session = Depends(g
     session.refresh(order)
     return order
 
+@app.put("/api/orders/{order_id}")
+def update_order(order_id: int, order_data: dict, session: Session = Depends(get_session)):
+    order = session.get(Order, order_id)
+    if not order:
+        raise HTTPException(status_code=404, detail="Order not found")
+    
+    allowed_fields = {"user_email", "total_amount", "status", "address", "phone"}
+    for key, value in order_data.items():
+        if key in allowed_fields:
+            setattr(order, key, value)
+            
+    session.add(order)
+    session.commit()
+    session.refresh(order)
+    return order
+
+@app.delete("/api/orders/{order_id}")
+def delete_order(order_id: int, session: Session = Depends(get_session)):
+    order = session.get(Order, order_id)
+    if not order:
+        raise HTTPException(status_code=404, detail="Order not found")
+    
+    # Also delete order items
+    statement = select(OrderItem).where(OrderItem.order_id == order_id)
+    items = session.exec(statement).all()
+    for item in items:
+        session.delete(item)
+        
+    session.delete(order)
+    session.commit()
+    return {"message": "Order and its items deleted successfully"}
+
 # --- AI Chat ---
 class ChatMessage(BaseModel):
     message: str

@@ -165,6 +165,7 @@ export default function AdminDashboard() {
         else if (activeTab === 'news') endpoint = '/api/news';
         else if (activeTab === 'users') endpoint = '/api/users';
         else if (activeTab === 'suppliers') endpoint = '/api/suppliers';
+        else if (activeTab === 'orders') endpoint = '/api/orders';
 
         const url = isEdit ? `${endpoint}/${editingItem.id}` : endpoint;
         const method = isEdit ? 'PUT' : 'POST';
@@ -184,6 +185,7 @@ export default function AdminDashboard() {
                 else if (activeTab === 'news') setNews(newData);
                 else if (activeTab === 'users') setUsers(newData);
                 else if (activeTab === 'suppliers') setSuppliers(newData);
+                else if (activeTab === 'orders') setOrders(newData);
                 closeModal();
             } else {
                 const errorData = await res.json().catch(() => ({}));
@@ -206,6 +208,7 @@ export default function AdminDashboard() {
         else if (activeTab === 'news') endpoint = '/api/news';
         else if (activeTab === 'users') endpoint = '/api/users';
         else if (activeTab === 'suppliers') endpoint = '/api/suppliers';
+        else if (activeTab === 'orders') endpoint = '/api/orders';
 
         try {
             const res = await fetch(`${endpoint}/${id}`, { method: 'DELETE' });
@@ -217,6 +220,7 @@ export default function AdminDashboard() {
                 else if (activeTab === 'news') setNews(newData);
                 else if (activeTab === 'users') setUsers(newData);
                 else if (activeTab === 'suppliers') setSuppliers(newData);
+                else if (activeTab === 'orders') setOrders(newData);
             } else {
                 alert("Lỗi khi xóa dữ liệu");
             }
@@ -335,7 +339,8 @@ export default function AdminDashboard() {
                                     activeTab === 'products' ? 'Sản phẩm' :
                                         activeTab === 'news' ? 'Tin tức' :
                                             activeTab === 'users' ? 'Thành viên' :
-                                                activeTab === 'suppliers' ? 'Nhà cung cấp' : ''
+                                                activeTab === 'suppliers' ? 'Nhà cung cấp' :
+                                                    activeTab === 'orders' ? 'Đơn hàng' : ''
                                 }
                             </h2>
                             <button onClick={closeModal} className="text-zinc-400 hover:text-zinc-900 dark:hover:text-white">✕</button>
@@ -376,6 +381,19 @@ export default function AdminDashboard() {
                                             <label className="block text-xs font-bold uppercase text-zinc-500 mb-1">Category ID</label>
                                             <input required type="number" name="category_id" value={formData.category_id || 1} onChange={handleInputChange} className="w-full p-3 rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700" />
                                         </div>
+                                    </div>
+                                    <div className="flex items-center gap-3 p-3 bg-blue-50 dark:bg-blue-900/10 rounded-xl border border-blue-100 dark:border-blue-900/20">
+                                        <input
+                                            type="checkbox"
+                                            id="is_featured"
+                                            name="is_featured"
+                                            checked={!!formData.is_featured}
+                                            onChange={(e) => setFormData({ ...formData, is_featured: e.target.checked })}
+                                            className="w-5 h-5 rounded border-zinc-300 text-blue-600 focus:ring-blue-600"
+                                        />
+                                        <label htmlFor="is_featured" className="text-sm font-bold text-blue-800 dark:text-blue-300 cursor-pointer">
+                                            Sản phẩm nổi bật (Hiển thị ở mục đầu trang chủ)
+                                        </label>
                                     </div>
                                     <div>
                                         <label className="block text-xs font-bold uppercase text-zinc-500 mb-1">Mô tả</label>
@@ -431,6 +449,37 @@ export default function AdminDashboard() {
                                             <option value="false">MEMBER</option>
                                             <option value="true">ADMIN</option>
                                         </select>
+                                    </div>
+                                </>
+                            ) : activeTab === 'orders' ? (
+                                <>
+                                    <div>
+                                        <label className="block text-xs font-bold uppercase text-zinc-500 mb-1">Email khách hàng</label>
+                                        <input required name="user_email" value={formData.user_email || ''} onChange={handleInputChange} className="w-full p-3 rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700" />
+                                    </div>
+                                    <div className="grid grid-cols-2 gap-4">
+                                        <div>
+                                            <label className="block text-xs font-bold uppercase text-zinc-500 mb-1">Số điện thoại</label>
+                                            <input name="phone" value={formData.phone || ''} onChange={handleInputChange} className="w-full p-3 rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700" />
+                                        </div>
+                                        <div>
+                                            <label className="block text-xs font-bold uppercase text-zinc-500 mb-1">Tổng tiền</label>
+                                            <input type="number" name="total_amount" value={formData.total_amount || ''} onChange={handleInputChange} className="w-full p-3 rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700" />
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <label className="block text-xs font-bold uppercase text-zinc-500 mb-1">Trạng thái</label>
+                                        <select name="status" value={formData.status || 'pending'} onChange={handleInputChange} className="w-full p-3 rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700">
+                                            <option value="pending">Pending</option>
+                                            <option value="processing">Processing</option>
+                                            <option value="shipped">Shipped</option>
+                                            <option value="completed">Completed</option>
+                                            <option value="cancelled">Cancelled</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label className="block text-xs font-bold uppercase text-zinc-500 mb-1">Địa chỉ</label>
+                                        <textarea name="address" value={formData.address || ''} onChange={handleInputChange} className="w-full p-3 rounded-xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 h-20"></textarea>
                                     </div>
                                 </>
                             ) : (
@@ -602,6 +651,12 @@ export default function AdminDashboard() {
                                                             <CheckCircle size={18} />
                                                         </button>
                                                     )}
+                                                    <button onClick={() => openModal(order)} className="p-2 text-zinc-400 hover:text-blue-600 transition-colors" title="Sửa đơn hàng">
+                                                        <Edit2 size={16} />
+                                                    </button>
+                                                    <button onClick={() => handleDelete(order.id)} className="p-2 text-zinc-400 hover:text-red-500 transition-colors" title="Xóa đơn hàng">
+                                                        <Trash2 size={16} />
+                                                    </button>
                                                     <button onClick={() => alert(JSON.stringify(order, null, 2))} className="p-2 text-zinc-400 hover:text-blue-600 transition-colors">
                                                         <ExternalLink size={16} />
                                                     </button>
