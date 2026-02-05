@@ -675,37 +675,62 @@ export default function AdminDashboard() {
                                     <thead className="bg-zinc-50 dark:bg-zinc-800/50">
                                         <tr>
                                             <th className="px-8 py-4 text-left text-xs font-black uppercase text-zinc-500 tracking-wider">Tên sản phẩm</th>
+                                            <th className="px-8 py-4 text-left text-xs font-black uppercase text-zinc-500 tracking-wider">Phân loại</th>
                                             <th className="px-8 py-4 text-left text-xs font-black uppercase text-zinc-500 tracking-wider">Giá</th>
                                             <th className="px-8 py-4 text-left text-xs font-black uppercase text-zinc-500 tracking-wider">Kho</th>
                                             <th className="px-8 py-4 text-right text-xs font-black uppercase text-zinc-500 tracking-wider">Thao tác</th>
                                         </tr>
                                     </thead>
                                     <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
-                                        {products.filter(p => {
-                                            const matchesSearch = p.name.toLowerCase().includes(searchTerm.toLowerCase());
-                                            const matchesCategory = filterCategory === 'all' || p.category_id === filterCategory;
-                                            return matchesSearch && matchesCategory;
-                                        }).map((product: any) => (
-                                            <tr key={product.id} className="hover:bg-zinc-50/50 dark:hover:bg-zinc-800/30 transition-colors">
-                                                <td className="px-8 py-6">
-                                                    <div className="flex items-center gap-4">
-                                                        <img
-                                                            src={getDirectDriveLink(product.image_url)}
-                                                            alt={product.name}
-                                                            className="w-12 h-12 object-cover rounded-lg border bg-zinc-50"
-                                                            onError={(e) => (e.currentTarget.src = 'https://placehold.co/100x100?text=No+Image')}
-                                                        />
-                                                        <span className="font-bold">{product.name}</span>
-                                                    </div>
-                                                </td>
-                                                <td className="px-8 py-6 text-blue-600 font-bold">{product.price.toLocaleString()}đ</td>
-                                                <td className="px-8 py-6">{product.stock}</td>
-                                                <td className="px-8 py-6 text-right space-x-2">
-                                                    <button onClick={() => openModal(product)} className="p-2 text-zinc-400 hover:text-blue-600 transition-colors"><Edit2 size={16} /></button>
-                                                    <button onClick={() => handleDelete(product.id)} className="p-2 text-zinc-400 hover:text-red-500 transition-colors"><Trash2 size={16} /></button>
-                                                </td>
-                                            </tr>
-                                        ))}
+                                        {(() => {
+                                            const filteredProducts = products.filter(p => {
+                                                const category = categories.find(c => c.id === p.category_id);
+                                                const matchesSearch = p.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                                                    (category?.name || '').toLowerCase().includes(searchTerm.toLowerCase());
+                                                const matchesCategory = filterCategory === 'all' || p.category_id === filterCategory;
+                                                return matchesSearch && matchesCategory;
+                                            });
+
+                                            if (filteredProducts.length === 0) {
+                                                return (
+                                                    <tr>
+                                                        <td colSpan={5} className="px-8 py-12 text-center text-zinc-500 italic">
+                                                            Không tìm thấy sản phẩm nào khớp với bộ lọc
+                                                        </td>
+                                                    </tr>
+                                                );
+                                            }
+
+                                            return filteredProducts.map((product: any) => {
+                                                const category = categories.find(c => c.id === product.category_id);
+                                                return (
+                                                    <tr key={product.id} className="hover:bg-zinc-50/50 dark:hover:bg-zinc-800/30 transition-colors">
+                                                        <td className="px-8 py-6">
+                                                            <div className="flex items-center gap-4">
+                                                                <img
+                                                                    src={getDirectDriveLink(product.image_url)}
+                                                                    alt={product.name}
+                                                                    className="w-12 h-12 object-cover rounded-lg border bg-zinc-50"
+                                                                    onError={(e) => (e.currentTarget.src = 'https://placehold.co/100x100?text=No+Image')}
+                                                                />
+                                                                <span className="font-bold">{product.name}</span>
+                                                            </div>
+                                                        </td>
+                                                        <td className="px-8 py-6">
+                                                            <span className="px-3 py-1 bg-zinc-100 dark:bg-zinc-800 rounded-full text-[10px] font-black uppercase text-zinc-500 tracking-tight">
+                                                                {category?.name || 'Chưa phân loại'}
+                                                            </span>
+                                                        </td>
+                                                        <td className="px-8 py-6 text-blue-600 font-bold">{product.price.toLocaleString()}đ</td>
+                                                        <td className="px-8 py-6">{product.stock}</td>
+                                                        <td className="px-8 py-6 text-right space-x-2">
+                                                            <button onClick={() => openModal(product)} className="p-2 text-zinc-400 hover:text-blue-600 transition-colors"><Edit2 size={16} /></button>
+                                                            <button onClick={() => handleDelete(product.id)} className="p-2 text-zinc-400 hover:text-red-500 transition-colors"><Trash2 size={16} /></button>
+                                                        </td>
+                                                    </tr>
+                                                );
+                                            });
+                                        })()}
                                     </tbody>
                                 </table>
                             )}
